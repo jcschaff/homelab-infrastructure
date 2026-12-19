@@ -67,6 +67,11 @@ function env(s: Site): string[] {
     LAB_EX_BAUD: s.consoles.ex.baud,
     LAB_VM_IPS: [...s.hosts.filter((h) => h.role === "vm").map((h) => h.ip), ...s.lab_vms.map((v) => v.ip), ...agentVms(s).map((a) => a.ip)].join(" "),
   };
+  // One line per host for the ops scripts: role|name|ip|ssh_user
+  vars.LAB_HOSTS = [
+    ...s.hosts.map((h) => [h.role, h.name, h.ip, h.ssh_user ?? ""].join("|")),
+    ...s.lab_vms.map((v) => ["vm", v.name, v.ip, v.username].join("|")),
+  ].join("\n");
   return Object.entries(vars).map(([k, v]) => `export ${k}=${shq(v)}`);
 }
 

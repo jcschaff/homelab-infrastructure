@@ -39,6 +39,7 @@ export const SiteSchema = z
           ip: ipv4,
           role: z.enum(["srx", "ex", "proxmox", "idrac", "vm", "workstation"]),
           aliases: z.array(name).default([]),
+          ssh_user: z.string().min(1).optional().describe("used by the ops scripts (shutdown)"),
           note: z.string().optional(),
         }),
       )

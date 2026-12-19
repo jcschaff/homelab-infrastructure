@@ -43,3 +43,14 @@ Status of the whole list: **not yet validated on the hardware** (planned for the
 | P | Tailscale OAuth client in provider stack config | Explicit provider; client ID and secret from stack config | Same values, explicit wiring |
 | — | Cloud-init (two-phase UFW, Tailscale before SSH rule, guest agent, tool installs) | **Unchanged** (file copied as is) | |
 | — | Tool installs unpinned (get.docker.com, latest Claude Code, OpenCode, Aider) | **Unchanged** | These VMs are meant to carry current tools; the coding CLIs update themselves. Considered and kept. |
+
+## Lab operations scripts (`ops/`)
+| Kind | Original | Change | Reason |
+|---|---|---|---|
+| P | Addresses, domain, users, MAC, consoles hard-coded | From `site.yaml` via `site env` (`ops/lib.sh`); host lists drive the ping, shutdown and access lists | Public/private split |
+| S | `StrictHostKeyChecking=no` | `StrictHostKeyChecking=accept-new` (accept a first key, refuse a changed one) | Agreed security correction |
+| D? | SRX MAC compared as a substring of `arp -a` output, written in arp's zero-stripped form | MACs normalized on both sides before comparing; `--find-only` mode added for diagnosis | Robust against the format; **suspected, not a confirmed bug** |
+| D? | Startup re-read the SRX WAN address by grepping `netstat -rn` for the full CIDR | Uses the address lab-connect already found | macOS may print the route in abbreviated form (`172.30.100/24` style), which would make startup stop with "SRX not responding". **Suspected; check at validation** |
+| P | Reconstruction lab VMs did not exist | Included in the ping and shutdown lists (from `lab_vms`) | They are new VMs on the same host |
+| — | Two serial-console scripts | One `console.sh srx\|ex`; driver notes kept | Same commands |
+| — | Shutdown order, timings, prompts, iDRAC password via `SSHPASS` | Unchanged | |

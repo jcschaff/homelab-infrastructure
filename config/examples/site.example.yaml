@@ -17,13 +17,13 @@ network:
   dns: { server: 172.30.100.1, upstream: [8.8.8.8, 8.8.4.4] }
 
 hosts:
-  - { name: srx340,       ip: 172.30.100.1,   role: srx }
-  - { name: ex2300,       ip: 172.30.100.2,   role: ex }
-  - { name: proxmox,      ip: 172.30.100.10,  role: proxmox }
-  - { name: idrac,        ip: 172.30.100.120, role: idrac }
-  - { name: containerlab, ip: 172.30.100.20,  role: vm, note: "original VM 100, created manually" }
-  - { name: nemoclaw,     ip: 172.30.100.21,  role: vm, note: "original VM 101, created manually" }
-  - { name: ailab,        ip: 172.30.100.22,  role: vm, note: "original VM 102" }
+  - { name: srx340,       ip: 172.30.100.1,   role: srx, ssh_user: root }
+  - { name: ex2300,       ip: 172.30.100.2,   role: ex, ssh_user: root }
+  - { name: proxmox,      ip: 172.30.100.10,  role: proxmox, ssh_user: root }
+  - { name: idrac,        ip: 172.30.100.120, role: idrac, ssh_user: root }
+  - { name: containerlab, ip: 172.30.100.20,  role: vm, ssh_user: admin, note: "original VM 100, created manually" }
+  - { name: nemoclaw,     ip: 172.30.100.21,  role: vm, ssh_user: admin, note: "original VM 101, created manually" }
+  - { name: ailab,        ip: 172.30.100.22,  role: vm, ssh_user: admin, note: "original VM 102" }
 
 proxmox:
   node: pve
