@@ -46,6 +46,18 @@ expect_commit blocked "gitleaks: GitHub token pattern"     "token = \"$(printf '
 expect_commit allowed "inline allow on a synthetic finding" "doc $(printf '10.%s.0.0' 9)/8 # guard:allow example"
 expect_commit allowed "clean text"                         "nothing to see"
 
+expect_file() { # expect_file blocked|allowed <path>
+  mkdir -p "$(dirname "$2")"; echo "x: 1" > "$2"; git add "$2"
+  if git commit -qm probe >/dev/null 2>"$T/err"; then got=allowed; git reset -q --soft HEAD~1; else got=blocked; fi
+  git reset -q "$2"; rm -f "$2"
+  if [ "$got" = "$1" ]; then echo "ok    file $1: $2"; else echo "FAIL  file expected $1, got $got: $2"; fails=$((fails+1)); fi
+}
+expect_file blocked "provisioning/x/Pulumi.dev.yaml"
+expect_file allowed "provisioning/x/Pulumi.yaml"
+expect_file blocked "ai-platform/.env"
+expect_file allowed "ai-platform/.env.example"
+expect_file blocked "site.yaml"
+
 mv "$T/site/denylist.yaml" "$T/site/d.bak"
 expect_commit blocked "missing denylist (fail closed)"     "nothing to see"
 mv "$T/site/d.bak" "$T/site/denylist.yaml"

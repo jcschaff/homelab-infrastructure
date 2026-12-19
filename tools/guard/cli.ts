@@ -20,6 +20,14 @@ const git = (args: string[], input?: string) =>
   execFileSync("git", args, { cwd: REPO_ROOT, maxBuffer: 256 * 1024 * 1024, input });
 const gitText = (args: string[], input?: string) => git(args, input).toString("utf8");
 
+// Files that must never be committed here, whatever their content.
+const FORBIDDEN_PATHS: { re: RegExp; why: string }[] = [
+  { re: /(^|\/)Pulumi\.[^/]+\.ya?ml$/, why: "Pulumi stack file (stack config belongs in the site repo)" },
+  { re: /(^|\/)\.env(\.(?!example$)[^/]*)?$/, why: ".env file (only .env.example may be committed)" },
+  { re: /(^|\/)(id_[a-z0-9_]+|[^/]+\.(pem|key|p12|pfx|kdbx))$/i, why: "key or credential file" },
+  { re: /(^|\/)(site\.yaml|denylist\.yaml)$/, why: "private site file (use config/examples)" },
+];
+
 const IMAGE_EXT = new Set([".png", ".jpg", ".jpeg", ".heic", ".gif", ".tif", ".tiff", ".webp"]);
 
 type Item = { where: string; path: string | null; content: Buffer };
@@ -125,6 +133,11 @@ function scan(items: Item[], show: boolean): number {
   for (const it of items) {
     if (it.path) {
       const pathText = it.path;
+      const bad = FORBIDDEN_PATHS.find((f) => f.re.test(pathText));
+      if (bad) {
+        count++;
+        console.error(`  ${it.where}  [path/forbidden]  ${bad.why}`);
+      }
       for (const f of scanSynthetic(pathText, allow)) report(`${it.where} (path)`, f);
       if (deny) for (const f of scanDenylist(pathText, deny)) report(`${it.where} (path)`, f);
     }
