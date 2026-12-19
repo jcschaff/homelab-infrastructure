@@ -1,0 +1,70 @@
+# Example site configuration. SYNTHETIC values only. The topology shape
+# matches the real lab; the addresses, names and domain do not.
+# Real values live in the private site repo: $HOMELAB_SITE_DIR/site.yaml.
+site:
+  name: homelab
+  domain: lab.example
+
+network:
+  wan:
+    cidr: 192.0.2.0/24                 # home LAN (SRX untrust side), DHCP
+    srx_wan_mac: "02:00:00:00:00:01"   # used to find the SRX WAN address by ARP
+  mgmt: { vlan_id: 100, cidr: 172.30.100.0/24, gateway: 172.30.100.1 }
+  vlans:                               # defined on the SRX/EX; unused by VMs
+    - { name: servers, vlan_id: 10, cidr: 172.30.110.0/24 }
+    - { name: lab,     vlan_id: 20, cidr: 172.30.120.0/24 }
+  srx: { trunk_interface: ge-0/0/1 }
+  dns: { server: 172.30.100.1, upstream: [8.8.8.8, 8.8.4.4] }
+
+hosts:
+  - { name: srx340,       ip: 172.30.100.1,   role: srx }
+  - { name: ex2300,       ip: 172.30.100.2,   role: ex }
+  - { name: proxmox,      ip: 172.30.100.10,  role: proxmox }
+  - { name: idrac,        ip: 172.30.100.120, role: idrac }
+  - { name: containerlab, ip: 172.30.100.20,  role: vm, note: "original VM 100, created manually" }
+  - { name: nemoclaw,     ip: 172.30.100.21,  role: vm, note: "original VM 101, created manually" }
+  - { name: ailab,        ip: 172.30.100.22,  role: vm, note: "original VM 102" }
+
+proxmox:
+  node: pve
+  api_endpoint: https://172.30.100.10:8006/
+  insecure_tls: true
+  ssh_user: root
+  bridge: vmbr0
+  template:
+    vmid: 9100
+    name: ubuntu-2404-cloud
+    storage: sas-ssd
+    image_url: https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img
+  protected:                           # the original VMs and template: never touched
+    vmids: [100, 101, 102, 200, 9000]
+    ips: [172.30.100.20, 172.30.100.21, 172.30.100.22, 172.30.100.50]
+
+ssh_public_key_file: ~/.ssh/id_ed25519.pub
+
+lab_vms:                               # reconstruction: created beside the originals
+  - { name: ailab-r, vmid: 310, ip: 172.30.100.32, cores: 16, memory_mb: 49152, disk_gb: 100, datastore: sas-ssd, username: admin }
+
+agent_vms:
+  name_prefix: agent-r
+  count: 1
+  vmid_start: 320
+  ip_start: 172.30.100.60
+  cores: 4
+  memory_mb: 8192
+  disk_gb: 40
+  datastore: sas-ssd
+  username: agent
+  tailscale: { tag: "tag:ai-agent" }
+  docker_group: true
+
+idrac: { user: root }
+
+consoles:
+  srx: { tty: /dev/tty.usbserial-srx, baud: 9600 }
+  ex:  { tty: /dev/tty.usbserial-ex,  baud: 9600 }
+
+ai_platform:
+  vm: ailab-r
+  aliases: [litellm, langfuse, minio, chat]
+  remote_ollama: { base_url: "http://192.0.2.50:11434" }   # a laptop on the home LAN; null to disable
