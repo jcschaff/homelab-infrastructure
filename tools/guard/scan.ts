@@ -126,7 +126,7 @@ export const sha256 = (s: string) => createHash("sha256").update(s, "utf8").dige
 export function compileDenylist(d: Denylist) {
   return {
     patterns: d.patterns.map((p) => ({ id: p.id, re: new RegExp(p.regex, p.flags ?? "i") })),
-    hashes: new Map(d.secret_hashes.map((h) => [h.sha256.toLowerCase(), h.id])),
+    hashes: new Map(d.secret_hashes.map((h) => [String(h.sha256).toLowerCase(), h.id])),
   };
 }
 

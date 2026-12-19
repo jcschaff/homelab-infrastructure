@@ -12,7 +12,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, existsSync, writeFileSync } from "node:fs";
 import { join, extname } from "node:path";
-import { parse, stringify } from "yaml";
+import { parse, parseDocument, Document, YAMLSeq, Scalar, isMap } from "yaml";
 import { scanSynthetic, scanDenylist, compileDenylist, sha256, type Allowlist, type Denylist, type Finding } from "./scan.ts";
 import { REPO_ROOT, siteDir } from "../lib/sitedir.ts";
 
@@ -169,11 +169,18 @@ async function addSecret(id: string) {
   const secret = await readHidden(`secret for "${id}": `);
   if (secret.length < 6) fail("too short to check reliably (minimum 6 characters)");
   const f = join(dir, "denylist.yaml");
-  const d = (existsSync(f) ? parse(readFileSync(f, "utf8")) : null) ?? { patterns: [], secret_hashes: [] };
-  d.secret_hashes ??= [];
-  d.secret_hashes = d.secret_hashes.filter((h: { id: string }) => h.id !== id);
-  d.secret_hashes.push({ id, sha256: sha256(secret) });
-  writeFileSync(f, stringify(d));
+  // Edit the YAML document in place so comments and layout are preserved.
+  const doc = existsSync(f) ? parseDocument(readFileSync(f, "utf8")) : new Document({ patterns: [], secret_hashes: [] });
+  const list = (doc.get("secret_hashes") as YAMLSeq | undefined) ?? new YAMLSeq();
+  list.items = list.items.filter((it) => !(isMap(it) && it.get("id") === id));
+  const hash = new Scalar(sha256(secret));
+  hash.type = Scalar.QUOTE_SINGLE; // always a string, never read back as a number
+  const entry = doc.createNode({ id, sha256: hash });
+  entry.flow = true;
+  list.add(entry);
+  list.flow = false;
+  doc.set("secret_hashes", list);
+  writeFileSync(f, doc.toString({ lineWidth: 0 }));
   console.error(`guard: stored SHA-256 of "${id}" in ${f}`);
 }
 
