@@ -1,0 +1,8 @@
+# Opt-in: copy to compose.override.yaml (auto-loaded by docker compose) to
+# publish Postgres on the lab network for SQL clients on a laptop.
+# The original did this unconditionally; anyone on the lab network can then
+# reach 5432, protected only by POSTGRES_PASSWORD.
+services:
+  postgres:
+    ports:
+      - "5432:5432"

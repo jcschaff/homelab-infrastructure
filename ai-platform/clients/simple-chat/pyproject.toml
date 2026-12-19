@@ -1,0 +1,18 @@
+[project]
+name = "simple-chat"
+version = "0.1.0"
+description = "Simple chat client that talks to the LiteLLM gateway"
+requires-python = ">=3.13"
+dependencies = [
+    "openai>=1.0",
+]
+
+[project.scripts]
+simple-chat = "simple_chat.main:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/simple_chat"]

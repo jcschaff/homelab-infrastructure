@@ -1,2 +1,4 @@
 node_modules/
 *.tsbuildinfo
+.venv/
+__pycache__/

@@ -23,3 +23,10 @@ jobs:
       - uses: gitleaks/gitleaks-action@v2
         env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
       - run: sudo apt-get install -y shellcheck && npm run lint:sh
+      - name: Compose file is valid with the example environment
+        working-directory: ai-platform
+        run: sed 's/=changeme$/=x/' .env.example > .env && docker compose config -q
+      - uses: astral-sh/setup-uv@v6
+      - name: Clients (lockfile, lint, types)
+        working-directory: ai-platform/clients
+        run: uv lock --check && uv sync --frozen --all-packages && uv run ruff check . && uv run mypy

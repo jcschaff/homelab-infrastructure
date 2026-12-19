@@ -54,3 +54,20 @@ Status of the whole list: **not yet validated on the hardware** (planned for the
 | P | Reconstruction lab VMs did not exist | Included in the ping and shutdown lists (from `lab_vms`) | They are new VMs on the same host |
 | — | Two serial-console scripts | One `console.sh srx\|ex`; driver notes kept | Same commands |
 | — | Shutdown order, timings, prompts, iDRAC password via `SSHPASS` | Unchanged | |
+
+## AI platform (`ai-platform/`)
+Scope: the platform (Compose, configs, scripts) and two of the four original example clients (simple chat, MCP agent). The RAG and tool-agent demos are described in the docs, not ported.
+
+| Kind | Original | Change | Reason |
+|---|---|---|---|
+| P | Lab domain in the Caddyfile, Langfuse URL, health check and clients | `LAB_DOMAIN` in `.env`; Caddy reads `{$LAB_DOMAIN}` | Public/private split |
+| P | Remote Ollama laptop address hard-coded in the LiteLLM config | `REMOTE_OLLAMA_BASE_URL` in `.env` | Public/private split |
+| S | Default credential fallbacks: ClickHouse `clickhouse`, MinIO `minioadmin`, clients `sk-ailab-changeme` | Required values (`:?`); bootstrap generates every secret; clients exit without a URL and key | Agreed security correction |
+| S | LiteLLM fallbacks route four local-model names to Claude when the laptop is offline | **Removed** | Agreed: a request for a local model must not silently go to a cloud provider |
+| S | Postgres published on port 5432 (in both `compose.yaml` and the override) | Not published; `compose.override.example.yaml` to opt in | Agreed security correction |
+| D? | Bootstrap waited on `localhost:11434` and `localhost:4000`, which are not published, then printed localhost URLs | `docker compose up --wait` (health checks); prints the Caddy hostnames | The wait could never succeed. **Suspected (inferred from the files); check at validation** |
+| D | The two clients read `LITELLM_URL` differently (one expected `/v1`, one appended it) | Both accept the gateway root with or without `/v1` | One variable, one meaning |
+| D | Per-client `uv.lock` files out of date (mcp-agent's lock did not match its `pyproject.toml`); the workspace-root lock was the one in use | Workspace of the two clients built from the original root lock; `uv lock` only pruned the packages of the two dropped clients. **No version changed** | Reproduce what ran |
+| V (pending) | Image tags float: `latest`, `main-latest`, `main`, untagged MinIO, major-only tags | **Not yet pinned.** To be pinned to the image digests that actually ran, captured read-only from the original VM (`docker image ls --digests`) | Pin to what ran, not to guessed versions |
+| — | Deploy script: git pull, then restart containers whose bind-mounted config changed (stale inode after `git pull`) | Unchanged, except paths computed relative to the repository root | |
+| — | Model list, Langfuse v3 OTel callback, ClickHouse config, init SQL, health checks | Unchanged | The Claude model IDs are from 2025 and may be retired by validation; if so, updating them is a validation fix |

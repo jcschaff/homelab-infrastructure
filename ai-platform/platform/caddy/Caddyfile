@@ -1,0 +1,22 @@
+# Hostname routing, HTTP only (TLS was deferred in the original).
+# LAB_DOMAIN comes from .env via compose.
+
+# LiteLLM — API gateway
+http://litellm.{$LAB_DOMAIN} {
+	reverse_proxy litellm:4000
+}
+
+# Langfuse — observability UI
+http://langfuse.{$LAB_DOMAIN} {
+	reverse_proxy langfuse-web:3000
+}
+
+# MinIO — admin console
+http://minio.{$LAB_DOMAIN} {
+	reverse_proxy minio:9001
+}
+
+# Open WebUI — interactive chat front-end pointed at LiteLLM
+http://chat.{$LAB_DOMAIN} {
+	reverse_proxy openwebui:8080
+}

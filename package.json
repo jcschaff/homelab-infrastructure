@@ -12,7 +12,7 @@
     "typecheck": "tsc -p .",
     "test": "node --test 'tools/**/*.test.ts' 'config/**/*.test.ts'",
     "test:e2e": "tools/guard/hooks.e2e.sh",
-    "lint:sh": "shellcheck -x tools/hooks/pre-commit tools/hooks/pre-push tools/guard/hooks.e2e.sh tools/pulumi provisioning/template/create-cloud-template.sh provisioning/template/run.sh ops/*.sh && shellcheck -s sh tools/hooks/_node.sh"
+    "lint:sh": "shellcheck -x tools/hooks/pre-commit tools/hooks/pre-push tools/guard/hooks.e2e.sh tools/pulumi provisioning/template/create-cloud-template.sh provisioning/template/run.sh ops/*.sh ai-platform/scripts/*.sh && shellcheck -s sh tools/hooks/_node.sh"
   },
   "dependencies": {
     "@muhlba91/pulumi-proxmoxve": "8.1.0",

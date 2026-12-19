@@ -1,0 +1,56 @@
+[project]
+name = "ai-platform-clients"
+version = "0.1.0"
+description = "Example clients for the AI platform — workspace root"
+requires-python = ">=3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "ruff>=0.7",
+    "mypy>=1.13",
+]
+
+[tool.uv.workspace]
+members = ["simple-chat", "mcp-agent"]
+
+# --- Ruff ---
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+src = ["*/src"]
+extend-exclude = [".venv", "**/__pycache__"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "B",    # flake8-bugbear
+    "UP",   # pyupgrade
+    "RUF",  # ruff-specific
+    "SIM",  # flake8-simplify
+]
+ignore = [
+    "E501",  # line too long (handled by formatter)
+]
+
+# --- Mypy (strict) ---
+[tool.mypy]
+strict = true
+python_version = "3.13"
+files = ["*/src"]
+explicit_package_bases = true
+mypy_path = [
+    "simple-chat/src",
+    "mcp-agent/src",
+]
+
+# Third-party packages without bundled type stubs
+[[tool.mypy.overrides]]
+module = [
+    "mcp.*",
+    "mcp_server_fetch.*",
+]
+ignore_missing_imports = true

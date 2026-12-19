@@ -1,0 +1,91 @@
+model_list:
+  # --- Local models (Ollama) ---
+  - model_name: llama3.2:3b
+    litellm_params:
+      model: ollama/llama3.2:3b
+      api_base: http://ollama:11434
+
+  - model_name: qwen2.5:7b
+    litellm_params:
+      model: ollama/qwen2.5:7b
+      api_base: http://ollama:11434
+
+  - model_name: qwen2.5-coder:7b
+    litellm_params:
+      model: ollama/qwen2.5-coder:7b
+      api_base: http://ollama:11434
+
+  # --- Local embeddings (Ollama) ---
+  - model_name: nomic-embed-text
+    litellm_params:
+      model: ollama/nomic-embed-text
+      api_base: http://ollama:11434
+
+  # --- Remote Ollama on a laptop (in the original: an M2 Max, 96GB unified
+  # memory, ~85GB usable by the GPU) on the home Wi-Fi. Address from .env.
+  # Note: uses ollama_chat/ (vs ollama/) for the /api/chat endpoint —
+  # better chat templating and tool-call support.
+  - model_name: llama3.3:70b
+    litellm_params:
+      model: ollama_chat/llama3.3:70b
+      api_base: os.environ/REMOTE_OLLAMA_BASE_URL
+      timeout: 300
+
+  - model_name: qwen2.5:32b
+    litellm_params:
+      model: ollama_chat/qwen2.5:32b
+      api_base: os.environ/REMOTE_OLLAMA_BASE_URL
+      timeout: 300
+
+  - model_name: qwen2.5:72b
+    litellm_params:
+      model: ollama_chat/qwen2.5:72b
+      api_base: os.environ/REMOTE_OLLAMA_BASE_URL
+      timeout: 300
+
+  - model_name: qwen2.5-coder:32b
+    litellm_params:
+      model: ollama_chat/qwen2.5-coder:32b
+      api_base: os.environ/REMOTE_OLLAMA_BASE_URL
+      timeout: 300
+
+  # --- OpenAI ---
+  - model_name: gpt-4o
+    litellm_params:
+      model: openai/gpt-4o
+      api_key: os.environ/OPENAI_API_KEY
+
+  - model_name: gpt-4o-mini
+    litellm_params:
+      model: openai/gpt-4o-mini
+      api_key: os.environ/OPENAI_API_KEY
+
+  # --- Anthropic ---
+  - model_name: claude-sonnet
+    litellm_params:
+      model: anthropic/claude-sonnet-4-20250514
+      api_key: os.environ/ANTHROPIC_API_KEY
+
+  - model_name: claude-haiku
+    litellm_params:
+      model: anthropic/claude-haiku-4-5-20251001
+      api_key: os.environ/ANTHROPIC_API_KEY
+
+litellm_settings:
+  drop_params: true
+  set_verbose: false
+  num_retries: 2
+  request_timeout: 120
+
+  # Langfuse v3 observability (OpenTelemetry-based)
+  callbacks: ["langfuse_otel"]
+
+  # No fallbacks. The original routed the remote local models to Claude when
+  # the laptop was offline. That silently sends prompts meant for a local
+  # model to a cloud provider, which conflicts with keeping sensitive data
+  # local; removed in the reconstruction (docs/reconstruction-changes.md).
+  # Choose a cloud model explicitly when you want one.
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
