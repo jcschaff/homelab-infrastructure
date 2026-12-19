@@ -1,0 +1,15 @@
+#!/bin/sh
+# Leak guard on every commit being pushed (contents, paths, messages). Fails closed.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+. tools/hooks/_node.sh
+input=$(cat)
+printf '%s\n' "$input" | node tools/guard/cli.ts --push
+printf '%s\n' "$input" | while read -r _ local_sha _ remote_sha; do
+  case "$local_sha" in *[!0]*) ;; *) continue ;; esac
+  case "$remote_sha" in
+    *[!0]*) range="$remote_sha..$local_sha" ;;
+    *) range="$local_sha --not --remotes" ;;
+  esac
+  gitleaks git --log-opts="$range" --redact --no-banner --log-level warn .
+done

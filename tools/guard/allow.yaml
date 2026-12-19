@@ -1,0 +1,23 @@
+# Public allowlist for the synthetic-only leak check (tools/guard).
+# Only values that cannot identify a real deployment belong here.
+# One-off exceptions: put "guard:allow" on the line, with a reason nearby.
+ipv4:
+  - { cidr: 172.30.0.0/16,   why: "synthetic example site (config/examples)" }
+  - { cidr: 192.0.2.0/24,    why: "RFC 5737 documentation range (TEST-NET-1)" }
+  - { cidr: 198.51.100.0/24, why: "RFC 5737 documentation range (TEST-NET-2)" }
+  - { cidr: 203.0.113.0/24,  why: "RFC 5737 documentation range (TEST-NET-3)" }
+  - { cidr: 127.0.0.0/8,     why: "loopback" }
+  - { cidr: 0.0.0.0/32,      why: "unspecified address (bind all)" }
+  - { cidr: 255.0.0.0/8,     why: "netmasks" }
+  - { cidr: 8.8.8.8/32,      why: "public DNS resolver (upstream in the original)" }
+  - { cidr: 8.8.4.4/32,      why: "public DNS resolver (upstream in the original)" }
+macPrefixes:
+  - "02:00:00"   # locally administered; synthetic examples use 02:00:00:00:00:xx
+emailDomains:
+  - example.com
+  - example.org
+  - example.net
+  - lab.example
+  - anthropic.com              # Co-Authored-By trailer (noreply@)
+  - users.noreply.github.com
+hostSuffixes: []
