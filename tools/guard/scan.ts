@@ -25,6 +25,7 @@ export type Allowlist = {
   macPrefixes: string[];
   emailDomains: string[];
   hostSuffixes: string[];
+  syntheticSkipPaths?: string[];
 };
 
 export const INLINE_ALLOW = "guard:allow";

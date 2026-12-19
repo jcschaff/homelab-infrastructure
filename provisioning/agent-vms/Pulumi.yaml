@@ -1,0 +1,7 @@
+name: homelab-agent-vms
+description: Disposable AI-coding VMs, reachable only over Tailscale
+runtime:
+  name: nodejs
+  options:
+    typescript: false
+main: index.ts

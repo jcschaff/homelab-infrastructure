@@ -31,6 +31,7 @@ proxmox:
   insecure_tls: true
   ssh_user: root
   bridge: vmbr0
+  snippets_datastore: local
   template:
     vmid: 9100
     name: ubuntu-2404-cloud

@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# The only supported way to run Pulumi in this repo.
+#
+#   tools/pulumi <lab-vms|agent-vms> init               create the stack (once)
+#   tools/pulumi <lab-vms|agent-vms> <pulumi args...>   e.g. preview, up, destroy, config set ...
+#
+# What it does, per command (nothing global is changed):
+# - validates site.yaml (including the protected original VMIDs and IPs);
+# - PULUMI_BACKEND_URL=file://<site>/state (never `pulumi login`);
+# - passphrase from the macOS Keychain (service "homelab-pulumi");
+# - stack config in <site>/pulumi/<project>.<stack>.yaml, outside this repo.
+# Stack name: $HOMELAB_STACK, default "recon".
+set -euo pipefail
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+cd "$ROOT"
+
+proj=${1:-}
+case "$proj" in lab-vms|agent-vms) ;; *) echo "usage: tools/pulumi <lab-vms|agent-vms> <init|pulumi args...>" >&2; exit 2 ;; esac
+shift
+[ $# -gt 0 ] || { echo "tools/pulumi: missing pulumi command" >&2; exit 2; }
+
+node tools/site/cli.ts validate
+site=$(node tools/site/cli.ts dir)
+stack=${HOMELAB_STACK:-recon}
+dir="provisioning/$proj"
+cfg="$site/pulumi/$proj.$stack.yaml"
+mkdir -p "$site/state" "$site/pulumi"
+
+export HOMELAB_SITE_DIR="$site"
+export PULUMI_BACKEND_URL="file://$site/state"
+export PULUMI_SKIP_UPDATE_CHECK=1
+if [ -z "${PULUMI_CONFIG_PASSPHRASE:-}" ]; then
+  if ! PULUMI_CONFIG_PASSPHRASE=$(security find-generic-password -s homelab-pulumi -a "$USER" -w 2>/dev/null); then
+    echo "tools/pulumi: no passphrase in the Keychain. Create one (prompts, no echo):" >&2
+    echo "  security add-generic-password -s homelab-pulumi -a \"\$USER\" -w" >&2
+    exit 2
+  fi
+  export PULUMI_CONFIG_PASSPHRASE
+fi
+
+# `stack init` writes Pulumi.<stack>.yaml (an encryption salt) into the project
+# directory; the real config file carries its own salt, so remove it.
+cleanup() { rm -f "$dir/Pulumi.$stack.yaml"; }
+trap cleanup EXIT
+
+if [ "$1" = init ]; then
+  pulumi stack init "$stack" -C "$dir"
+  exit 0
+fi
+
+cmd=$1
+case "$cmd" in
+  config|preview|up|update|destroy|refresh|import)
+    pulumi "$@" -C "$dir" -s "$stack" --config-file "$cfg" ;;
+  *)
+    pulumi "$@" -C "$dir" -s "$stack" ;;
+esac

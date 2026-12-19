@@ -1,0 +1,7 @@
+name: homelab-lab-vms
+description: Persistent lab VMs (the AI platform VM), cloned from the cloud-init template
+runtime:
+  name: nodejs
+  options:
+    typescript: false   # Node >= 24 runs the TypeScript directly (type stripping)
+main: index.ts

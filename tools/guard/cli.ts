@@ -152,7 +152,8 @@ function scan(items: Item[], show: boolean): number {
       continue;
     }
     const text = it.content.toString("utf8");
-    for (const f of scanSynthetic(text, allow)) report(it.where, f);
+    const skipSynthetic = it.path !== null && (allow.syntheticSkipPaths ?? []).includes(it.path);
+    if (!skipSynthetic) for (const f of scanSynthetic(text, allow)) report(it.where, f);
     if (deny) for (const f of scanDenylist(text, deny)) report(it.where, f);
   }
   return count;

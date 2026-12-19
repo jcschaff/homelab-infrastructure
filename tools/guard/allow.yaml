@@ -21,3 +21,7 @@ emailDomains:
   - anthropic.com              # Co-Authored-By trailer (noreply@)
   - users.noreply.github.com
 hostSuffixes: []
+# Generated files of public registry metadata (e.g. package authors' e-mails).
+# Exempt from the synthetic check only; the denylist and gitleaks still apply.
+syntheticSkipPaths:
+  - package-lock.json

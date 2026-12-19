@@ -49,6 +49,7 @@ export const SiteSchema = z
       insecure_tls: z.boolean().describe("true for the default self-signed certificate"),
       ssh_user: z.string().min(1),
       bridge: z.string().min(1),
+      snippets_datastore: z.string().min(1).describe("datastore with the 'snippets' content type, for cloud-init user data"),
       template: z.object({ vmid, name, storage: z.string().min(1), image_url: z.url() }),
       protected: z
         .object({ vmids: z.array(vmid), ips: z.array(ipv4) })

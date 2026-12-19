@@ -11,5 +11,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["tools/**/*.ts", "config/**/*.ts"]
+  "include": ["tools/**/*.ts", "config/**/*.ts", "provisioning/**/*.ts"]
 }

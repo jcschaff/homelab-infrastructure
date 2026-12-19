@@ -4,6 +4,7 @@
 //   site get <dotted.path>      print one value (scalars raw, others as JSON)
 //   site env                    shell exports for scripts:  eval "$(npm run -s site -- env)"
 //   site dns                    SRX dns-proxy set commands (review, then paste by hand)
+//   site dir                    path of the private site repo
 //
 // --example uses config/examples/site.example.yaml; it is the only way to run
 // without the private site repo.
@@ -101,9 +102,15 @@ switch (cmd) {
   case "env":
     console.log(env(load()).join("\n"));
     break;
+  case "dir": {
+    const dir = siteDir();
+    if (!dir) die("no site directory");
+    console.log(dir);
+    break;
+  }
   case "dns":
     console.log(srxDnsProxy(load()).join("\n"));
     break;
   default:
-    die("usage: site validate|get <path>|env|dns  [--example]");
+    die("usage: site validate|get <path>|env|dns|dir  [--example]");
 }
