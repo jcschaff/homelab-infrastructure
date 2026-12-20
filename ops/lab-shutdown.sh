@@ -28,11 +28,18 @@ sleep 30
 ip=$(host_ip idrac)
 echo "[3/5] Powering off the R740xd via iDRAC ($ip)..."
 if [ -n "${SSHPASS:-}" ] && command -v sshpass >/dev/null; then pre=(sshpass -e); else pre=(); fi
-if "${pre[@]}" ssh "${SSH_OPTS[@]}" -o PubkeyAuthentication=no "$LAB_IDRAC_USER@$ip" "racadm serveraction graceshutdown" 2>/dev/null; then
+# The iDRAC takes only keyboard-interactive logins: a password from SSHPASS or
+# typed at a terminal. Tell "unreachable" apart from "could not log in".
+if ! ping_ok "$ip"; then
+  echo "    iDRAC unreachable"
+elif [ ${#pre[@]} -eq 0 ] && ! (: </dev/tty) 2>/dev/null; then
+  echo "    Skipped: no terminal to prompt for the iDRAC password (export SSHPASS and install sshpass)"
+elif ${pre[@]+"${pre[@]}"} ssh "${SSH_OPTS[@]}" -o PubkeyAuthentication=no "$LAB_IDRAC_USER@$ip" "racadm serveraction graceshutdown" 2>/dev/null; then
   echo "    R740xd powering off"
 else
-  echo "    iDRAC unreachable"
+  echo "    iDRAC login or racadm failed (wrong password, or the server is already off)"
 fi
+echo "    (Not critical: the Proxmox shutdown in step 2 powers the server off.)"
 echo "  Waiting 30s for the server to power off..."
 sleep 30
 

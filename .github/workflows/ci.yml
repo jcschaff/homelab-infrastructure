@@ -1,6 +1,6 @@
 # Public CI. It has no access to private data, so it runs the synthetic-only
 # leak check (no denylist), gitleaks, tests, typecheck and shellcheck.
-# TODO before publication: pin actions to commit SHAs.
+# Actions are pinned to commit SHAs (tag in the comment).
 name: ci
 on: [push, pull_request]
 permissions:
@@ -9,9 +9,9 @@ jobs:
   check:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
       - run: npm run typecheck
@@ -20,13 +20,13 @@ jobs:
       - name: Leak guard (synthetic-only, whole history)
         run: npm run guard -- --history
         env: { GUARD_NO_DENYLIST: "1" }
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
         env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
       - run: sudo apt-get install -y shellcheck && npm run lint:sh
       - name: Compose file is valid with the example environment
         working-directory: ai-platform
         run: sed 's/=changeme$/=x/' .env.example > .env && docker compose config -q
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
       - name: Clients (lockfile, lint, types)
         working-directory: ai-platform/clients
         run: uv lock --check && uv sync --frozen --all-packages && uv run ruff check . && uv run mypy

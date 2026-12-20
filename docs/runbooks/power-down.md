@@ -12,4 +12,4 @@ Run from the Mac, connected to the lab. It uses addresses, not names, because DN
 
 Wait about a minute for the halts, then switch the **UPS off**. The EX keeps its fans running after a halt until AC power is removed.
 
-Known issue: when the iDRAC login fails, for example because there is no terminal to prompt for the password, the script reports the iDRAC as "unreachable". This is harmless, because step 2 has already powered the server off.
+If the iDRAC step reports no terminal or a failed login, that is not critical: step 2 has already powered the server off. (Before 2026-12-20 the script reported every such failure as "unreachable".)

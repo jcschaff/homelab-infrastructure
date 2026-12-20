@@ -18,7 +18,7 @@ At the end the server was back in exactly the state captured in session 1 (same 
 | Clients (`ai-platform/clients`) | Both run from a laptop against the new stack | Both work; mcp-agent after a fix (D3) |
 | Agent VM program (`provisioning/agent-vms`) | Created a VM, which joined the tailnet with its own single-use key | Works. SSH over Tailscale succeeds; SSH on the management address times out, as designed |
 | `ops/lab-connect.sh` | Found the firewall and set the route | Works after a fix (D4). The cold-start case (empty ARP cache) is not yet proven |
-| `ops/lab-shutdown.sh` | Full graceful shutdown: VMs, hypervisor, switch, firewall | Works; one misleading message (D6) |
+| `ops/lab-shutdown.sh` | Full graceful shutdown: VMs, hypervisor, switch, firewall | Works; one misleading message (D6, since fixed) |
 | `ops/capture.sh` | All read-only captures | Works after two fixes (D7, D8) |
 | `pulumi destroy`, both programs | Removed everything created | Works. As documented, the agent VM leaves an offline device entry in the tailnet, deleted by hand |
 | `ops/lab-startup.sh` | **Not run** | Deferred to the next power-up |
@@ -44,7 +44,7 @@ These are listed in [reconstruction-changes.md](reconstruction-changes.md) with 
 | D3 | mcp-agent | **Original** | The MCP library starts tool servers with a minimal environment, so the web-search server never got its API key, exited, and took the agent down before its first request. Same library versions as the original |
 | D4 | lab-connect | **Original** | The firewall was found by broadcast-pinging the local /24, but Junos does not answer broadcast pings, so the firewall stayed out of the ARP table. The /24 assumption also missed a larger home network. Replaced by a unicast sweep of the configured home network (about 8 s for a /22) |
 | D5 | lab-startup | **Original** | macOS prints the lab route in abbreviated form (`10/24` style), so the original check for the full CIDR could never match. The script would always have stopped after a successful connect. The port avoids the check |
-| D6 | lab-shutdown | Original, kept | A failed iDRAC login is reported as "unreachable". Harmless (the hypervisor shutdown powers the server off), but misleading |
+| D6 | lab-shutdown | Original | A failed iDRAC login was reported as "unreachable". Harmless (the hypervisor shutdown powers the server off), but misleading. Fixed afterwards; the fix is not yet run on the hardware |
 | D7 | capture.sh | Reconstruction | The SSH control-socket path exceeded macOS's 104-byte limit |
 | D8 | capture.sh | Reconstruction | The compose-directory lookup picked a label-less leftover container |
 
