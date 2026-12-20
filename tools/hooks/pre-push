@@ -5,12 +5,12 @@ cd "$(git rev-parse --show-toplevel)"
 # shellcheck source=tools/hooks/_node.sh
 . tools/hooks/_node.sh
 input=$(cat)
-printf '%s\n' "$input" | node tools/guard/cli.ts --push
+printf '%s\n' "$input" | node tools/guard/cli.ts --push "$1"
 printf '%s\n' "$input" | while read -r _ local_sha _ remote_sha; do
   case "$local_sha" in *[!0]*) ;; *) continue ;; esac
   case "$remote_sha" in
     *[!0]*) range="$remote_sha..$local_sha" ;;
-    *) range="$local_sha --not --remotes" ;;
+    *) range="$local_sha --not --remotes=$1" ;;   # only what THIS remote has
   esac
   gitleaks git --log-opts="$range" --redact --no-banner --log-level warn .
 done

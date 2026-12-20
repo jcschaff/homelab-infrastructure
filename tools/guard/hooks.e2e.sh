@@ -70,5 +70,27 @@ git reset -q --hard HEAD~1
 if git push -q origin main 2>"$T/err"; then echo "ok    push allowed: clean history";
 else echo "FAIL  clean push blocked"; cat "$T/err"; fails=$((fails+1)); fi
 
+# Push: a leak already on ANOTHER remote is not "already published" for this one.
+git init -q --bare "$T/other.git"
+git remote add other "$T/other.git"
+git commit -q --no-verify --allow-empty -m "message leaks $(printf '192.168.%s.6' 9)"
+git push -q --no-verify other main 2>/dev/null
+if git push -q origin main 2>"$T/err"; then echo "FAIL  push allowed a leak known only from another remote"; fails=$((fails+1));
+else echo "ok    push blocked: leak known only from another remote"; fi
+git reset -q --hard HEAD~1
+git push -q --no-verify --force other main 2>/dev/null
+
+# History: the same content under a second, forbidden path must be caught,
+# even though the content (one blob) was first seen under a harmless path.
+git checkout -q -b alias
+echo "x: 1" > harmless.yaml
+git add harmless.yaml && git commit -q --no-verify -m "harmless"
+cp harmless.yaml site.yaml
+git add site.yaml && git commit -q --no-verify -m "same blob, forbidden path"
+if node tools/guard/cli.ts --history >/dev/null 2>"$T/err"; then echo "FAIL  history missed a forbidden path sharing a blob"; fails=$((fails+1));
+elif grep -q 'site.yaml' "$T/err"; then echo "ok    history: forbidden path found for a shared blob";
+else echo "FAIL  history failed for another reason"; cat "$T/err"; fails=$((fails+1)); fi
+git checkout -q main && git branch -q -D alias
+
 if [ "$fails" -ne 0 ]; then echo "e2e: $fails failure(s)"; exit 1; fi
 echo "e2e: all passed"

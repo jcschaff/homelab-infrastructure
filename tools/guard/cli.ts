@@ -1,7 +1,7 @@
 // Leak guard CLI.
 //
 //   guard --staged            staged files (pre-commit)
-//   guard --push              commits being pushed; reads pre-push stdin
+//   guard --push [remote]     commits being pushed; reads pre-push stdin
 //   guard --range A..B        commits in a range
 //   guard --files             tracked files in the working tree (CI)
 //   guard --history           every blob, path and message in history (publication gate)
@@ -75,15 +75,29 @@ function commitItems(shas: string[]): Item[] {
   return items;
 }
 
-function pushShas(): string[] {
+function isLocalCommit(sha: string): boolean {
+  try {
+    return execFileSync("git", ["cat-file", "-t", sha], { cwd: REPO_ROOT, stdio: ["ignore", "pipe", "ignore"] }).toString().trim() === "commit";
+  } catch {
+    return false; // not in this repository: cannot exclude it, so scan everything reachable
+  }
+}
+
+function pushShas(remote: string | undefined): string[] {
   const input = readFileSync(0, "utf8");
   const zero = /^0+$/;
   const shas = new Set<string>();
   for (const l of input.split("\n").filter(Boolean)) {
-    const [, localSha] = l.split(" ");
+    const [, localSha, , remoteSha] = l.split(" ");
     if (zero.test(localSha)) continue; // branch deletion
-    // Everything reachable from the pushed commit that no remote already has.
-    for (const s of gitText(["rev-list", localSha, "--not", "--remotes"]).split("\n").filter(Boolean)) shas.add(s);
+    // Exclude only what the DESTINATION already has: the branch's current tip
+    // there, or else that remote's tracking refs. Commits known only from other
+    // remotes are scanned again. Without a remote name, scan everything reachable.
+    let exclude: string[] = [];
+    const known = !!remoteSha && !zero.test(remoteSha) && isLocalCommit(remoteSha);
+    if (known) exclude = ["--not", remoteSha];
+    else if (remote) exclude = ["--not", `--remotes=${remote}`];
+    for (const s of gitText(["rev-list", localSha, ...exclude]).split("\n").filter(Boolean)) shas.add(s);
   }
   return [...shas];
 }
@@ -109,6 +123,16 @@ function historyItems(): Item[] {
     if (gitText(["cat-file", "-t", obj]).trim() !== "blob") continue;
     seen.add(obj);
     items.push({ where: `${obj.slice(0, 8)}:${p}`, path: p, content: git(["cat-file", "-p", obj]) });
+  }
+  // rev-list --objects names each blob once, under one of its paths. The same
+  // content can live under other paths too, so check every path of every commit.
+  const pathsSeen = new Set(items.filter((i) => i.path).map((i) => i.path as string));
+  for (const sha of shas) {
+    for (const p of gitText(["ls-tree", "-r", "-z", "--name-only", sha]).split("\0").filter(Boolean)) {
+      if (pathsSeen.has(p)) continue;
+      pathsSeen.add(p);
+      items.push({ where: `${sha.slice(0, 8)}:${p}`, path: p, content: Buffer.alloc(0) });
+    }
   }
   return items;
 }
@@ -219,7 +243,11 @@ switch (mode) {
     await addSecret(args[args.indexOf("add-secret") + 1]);
     process.exit(0);
   case "--staged": items = stagedItems(); break;
-  case "--push": items = commitItems(pushShas()); break;
+  case "--push": {
+    const next = args[args.indexOf("--push") + 1];
+    items = commitItems(pushShas(next && !next.startsWith("--") ? next : undefined));
+    break;
+  }
   case "--range": {
     const r = args[args.indexOf("--range") + 1] ?? fail("--range needs A..B");
     items = commitItems(gitText(["rev-list", r]).split("\n").filter(Boolean));
