@@ -75,3 +75,6 @@ node tools/site/cli.ts validate --example      # check the synthetic example
 ```
 
 The private site repository holds `site.yaml` (see `config/examples/site.example.yaml`), Pulumi state and encrypted stack configuration, and the denylist. Run Pulumi only through `tools/pulumi`.
+
+## License
+MIT, for the code and the documentation. See [LICENSE](LICENSE).

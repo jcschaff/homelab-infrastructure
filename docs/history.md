@@ -114,6 +114,23 @@ Development activity stops after 05-22 [V]. The server ran from 05-23 to 10-30 w
 
 On 10-30 the owner shut everything down to save electricity [V]. In December, the lab drew about 280 W at idle in total, of which about 220 W was the server [H].
 
+## Cost
+Shown as proportions only. The shares are of the hardware purchases in the owner's records [V]. The records are incomplete: the UPS, the SATA SSD, replacement drives and cables are missing, so the total was somewhat higher. Two radios bought for home-automation experiments are excluded, because those experiments never started [R].
+
+| Share | What |
+|---|---|
+| 38 % | The server, used, with both CPUs, 128 GB and HDDs |
+| 34 % | Four used 1.92 TB SAS SSDs |
+| 10 % | More HDDs, the boot module, drive caddies and adapters |
+| 9 % | The rack |
+| 8 % | The firewall and both switches |
+| 1 % | Console cables |
+
+Three things stand out:
+- **The SAS SSDs were the largest discretionary purchase, a third of the total.** That volume held every VM disk the lab ever had [H].
+- **Network equipment was cheap used.** The firewall and the first switch together cost less than the quiet replacement switch.
+- **Running cost.** At about 280 W around the clock, the lab used roughly 2,450 kWh a year [H]. Electricity is what ended it [V, R].
+
 ## What the lab was not
 - **Not a production system.** Nothing depended on it, it had no monitoring, and it had no backups [V, H]. Backups were planned, but never urgent for an experimental server with nothing irreplaceable on it, and were not set up [R].
 - **Not used for sensitive data** [R].

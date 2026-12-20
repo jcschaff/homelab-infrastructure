@@ -1,6 +1,7 @@
 [project]
 name = "simple-chat"
 version = "0.1.0"
+license = "MIT"
 description = "Simple chat client that talks to the LiteLLM gateway"
 requires-python = ">=3.13"
 dependencies = [

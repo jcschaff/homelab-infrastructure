@@ -20,5 +20,6 @@ Buy a used enterprise server and used Juniper network equipment, and run them at
 ## Consequences
 - Far more capacity than the workloads used: the emulation VM never grew beyond 4 vCPUs, and two of the three storage volumes stayed empty [V, H].
 - Used enterprise equipment brought two drives dead on arrival, a loud switch, and old switch firmware [V].
+- Purchase cost: the server and the SAS SSDs were about 70 % of the hardware spend (see [history.md](../history.md#cost)).
 - Running costs: about 280 W around the clock for the whole lab [H]. Once active use stopped in May, that power bought nothing, and it ended the lab in October [V, R].
 - In hindsight, the cost case rested on a workload (large emulation) that was never run, while the workload that was run (AI infrastructure) needed far less [I].
