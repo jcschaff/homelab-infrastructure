@@ -3,7 +3,7 @@
 **Date:** February 2026 · **Rationale status:** recalled
 
 ## Context
-The owner had three goals (see [history.md](../history.md)):
+I had three goals (see [history.md](../history.md)):
 - learn networking on real equipment;
 - host large emulations of network devices;
 - build a local, fully understood environment for AI workloads that might later handle sensitive data.

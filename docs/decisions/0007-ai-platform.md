@@ -8,7 +8,7 @@ The AI work needed:
 - a record of what was sent and returned;
 - a few supporting services.
 
-The owner knows Kubernetes well [V].
+I know Kubernetes well [V].
 
 ## Decisions
 1. **Docker Compose on one VM, not Kubernetes.** Langfuse ships as a self-contained Compose stack, and a single node gains nothing from an orchestrator [V].

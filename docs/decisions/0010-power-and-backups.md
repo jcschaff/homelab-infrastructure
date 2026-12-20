@@ -7,7 +7,7 @@ The house has a standby generator that runs a transfer test every week [R]. The 
 
 ## Decisions
 1. **No UPS at first.** The server rode through the transfer tests on its power supplies, but the firewall and switch did not [M, H]. After a test on 05-19 left the lab unreachable, a **desktop pure-sine UPS** (CyberPower CP1500PFCLCD) was bought. A rack-mount unit was considered and skipped to save money [V].
-2. **Backups planned, but deferred.** The owner intended to set up backups, with VMs going to the HDD volume [V, R]. It was never urgent: one experimental server, with nothing irreplaceable on it [R]. They were never set up, so the RAID volumes were the only protection [H].
+2. **Backups planned, but deferred.** I intended to set up backups, with VMs going to the HDD volume [V, R]. It was never urgent: one experimental server, with nothing irreplaceable on it [R]. They were never set up, so the RAID volumes were the only protection [H].
 3. **Pause the lab when it was not being used:** power it down to save electricity (10-30) [V, R].
 
 ## Consequences

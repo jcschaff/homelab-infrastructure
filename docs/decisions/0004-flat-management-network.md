@@ -3,7 +3,7 @@
 **Date:** March 2026 · **Rationale status:** recalled, with doubts recorded at the time
 
 ## Context
-The lab sits behind the home router. The owner wanted to reach it from a laptop on the home network, without extra cables [V].
+The lab sits behind the home router. I wanted to reach it from a laptop on the home network, without extra cables [V].
 
 ## Decision
 - **VLAN 100 for everything:** hypervisor, iDRAC, network devices and all VMs. The Proxmox bridge is untagged and not VLAN-aware [H].
@@ -15,7 +15,7 @@ The lab sits behind the home router. The owner wanted to reach it from a laptop 
 Simplicity [R]. The lab was never exposed to the internet and never held production or sensitive workloads [R].
 
 ## Doubts recorded at the time
-The owner questioned both halves while building it [V]:
+I questioned both halves while building it [V]:
 - whether it was safe to let the home network reach the management plane;
 - whether application VMs belonged on the same VLAN as the iDRAC and the network devices.
 

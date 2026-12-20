@@ -10,6 +10,8 @@ This repository is the engineering record of that work:
 - measurements;
 - an account of how AI assistance shaped the work, and what it did to my learning.
 
+> **About authorship.** This repository is written in the first person, and it was heavily assisted by AI. Claude Code wrote nearly all of the code, in 2026 and again in this reconstruction. It also drafted most of the documentation from my records, my prompts from the time, and my answers to its questions; I reviewed and corrected it. The goals, decisions, hardware work and validation were mine, and so is the responsibility for what is published here. [docs/methodology.md](docs/methodology.md) describes how the collaboration worked, and what it meant for learning. Claims in the documentation are labelled by their evidence: verified in a record from the time, verified on the hardware, recalled by me, inferred, or unknown.
+
 ![The lab in its 18U open-frame rack: the EX2300-C switch and SRX340 firewall above the R740xd, with the UPS on the floor](docs/images/rack.jpg)
 
 **Status:** a retrospective case study, not a maintained project. The lab ran from March to October 2026. I then paused it, powering it down to save electricity after several months without use. The hardware is intact and was powered up again on 2026-12-19 for validation ([docs/validation.md](docs/validation.md)).
@@ -49,16 +51,6 @@ flowchart LR
 - **Provisioning:** Pulumi in TypeScript (earlier: by hand, then Terraform).
 
 Details: [docs/architecture.md](docs/architecture.md).
-
-## What I did, and what the AI did
-Claude Code wrote nearly all of the code and most of the documentation, in 2026 and again in this reconstruction.
-
-My part:
-- I set the goals, chose and installed the hardware, and made the architectural decisions;
-- I directed the implementation and reviewed it, challenged the assistant's claims, and required corrections;
-- I operated the equipment and carried out the validation on the hardware.
-
-How that worked, what it was good and bad at, and what it meant for learning are in [docs/methodology.md](docs/methodology.md). The documentation was drafted by Claude from the records and reviewed by me. Claims are labelled by their evidence: verified in a record from the time, verified on the hardware, recalled by me, inferred, or unknown.
 
 ## Findings worth a look
 - **Validated on the real hardware.** In December the reconstructed code created a template, a lab VM with the AI platform, and an agent VM, beside the original VMs. Everything was then destroyed, leaving the server exactly as it was found. Eight defects surfaced, four of them in the original code ([docs/validation.md](docs/validation.md)).

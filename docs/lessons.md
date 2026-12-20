@@ -47,5 +47,5 @@ What went wrong, what surprised, and what was planned but never done. Each lesso
   - pointing the NemoClaw agent at the gateway;
   - self-hosted n8n workflows;
   - TLS for the internal services.
-- **Automation of the learning:** encoding the network build in a separate automation project of the owner's, so the knowledge would live in code he wrote himself. That project stayed a scaffold (see [methodology.md](methodology.md)).
+- **Automation of the learning:** encoding the network build in a separate automation project of mine, so the knowledge would live in code I wrote myself. That project stayed a scaffold (see [methodology.md](methodology.md)).
 - **Home automation:** IoT and home-automation proofs of concept; the radios were bought, but nothing was started.

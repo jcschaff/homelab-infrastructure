@@ -3,17 +3,17 @@
 How the lab came about, what it was used for, and why it was paused. All dates are 2026.
 
 Evidence labels used in this document:
-- **[V]** verified in a record from the time: repository and git history, infrastructure-as-code state, device logs, or the owner's own prompts to the AI assistant;
+- **[V]** verified in a record from the time: repository and git history, infrastructure-as-code state, device logs, or my own prompts to the AI assistant;
 - **[H]** verified on the hardware in December 2026 (see [validation.md](validation.md));
-- **[M]** an AI assistant's note written at the time (contemporaneous, but not the owner's words);
-- **[R]** recalled by the owner in December 2026;
+- **[M]** an AI assistant's note written at the time (contemporaneous, but not my words);
+- **[R]** recalled by me in December 2026;
 - **[I]** inferred;
 - **[N]** newly implemented in the December 2026 reconstruction;
 - **[?]** unknown.
 
 ## Summary
 
-The lab was planned in February, built in March, and used mostly for AI infrastructure in April and May. It then ran idle until the end of October, when the owner paused it: he powered it down to save electricity, having not used it for several months [R].
+The lab was planned in February, built in March, and used mostly for AI infrastructure in April and May. It then ran idle until the end of October, when I paused it: I powered it down to save electricity, having not used it for several months [R].
 
 It had three goals [R]:
 1. Learn networking on a real firewall and switch.
@@ -25,7 +25,7 @@ The hardware was a used Dell PowerEdge R740xd, a Juniper SRX340 firewall and a J
 The goals were met unevenly:
 - **Networking:** operationally met. A working firewall, VLAN, NAT and DNS setup was built in about four days [V]. Deeper Junos knowledge was not, as discussed in the methodology.
 - **Emulation:** never pursued at scale. The emulation VM stayed at 4 vCPUs [V].
-- **AI:** got most of the effort: an LLM gateway with observability, hybrid local and cloud inference, and disposable VMs for coding agents [V]. **No sensitive data was ever put on the server** [R]. That was deliberate: the owner wanted an environment he fully understood before trusting it with any.
+- **AI:** got most of the effort: an LLM gateway with observability, hybrid local and cloud inference, and disposable VMs for coding agents [V]. **No sensitive data was ever put on the server** [R]. That was deliberate: I wanted an environment I fully understood before trusting it with any.
 
 ## Timeline
 
@@ -66,12 +66,12 @@ The planning conversation suggested Proxmox on one large and several small nodes
 | VLAN-aware bridge, tagged VMs | Untagged bridge on a management access port | Simplicity; never revisited [R] |
 | Routing on the L3 switch | All routing on the firewall | Little routing was explored [R] |
 
-Why Proxmox was chosen was never written down, and the owner does not recall the trade-offs, only that he was satisfied with it [R]. It is recorded here as such rather than reconstructed.
+Why I chose Proxmox was never written down, and I don't recall the trade-offs, only that I was satisfied with it [R]. It is recorded here as such rather than reconstructed.
 
 ### Build (March)
 The server was bought with three HDDs and was installed while the network equipment was still boxed: first through a direct iDRAC connection, then through the iDRAC virtual console [V]. The lab stood in a temporary location until the April move [V].
 
-The firewall and switch were configured over their serial consoles with the AI assistant supplying Junos commands, and the owner applying them and pasting the output back [V]. A full path from the home network to the management VLAN worked after three days [V]. Two Junos details were found in that loop rather than known in advance:
+The firewall and switch were configured over their serial consoles with Claude supplying Junos commands, and me applying them and pasting the output back [V]. A full path from the home network to the management VLAN worked after three days [V]. Two Junos details were found in that loop rather than known in advance:
 - the zero-touch-provisioning state had to be cleared before the configuration would stick;
 - the DNS proxy needed `cache` entries rather than static host mappings.
 
@@ -112,10 +112,10 @@ A UPS (CyberPower CP1500PFCLCD) was installed on 05-22. When power returned that
 ### Idle and paused (June–October)
 Development activity stops after 05-22 [V]. The server ran from 05-23 to 10-30 without a single restart: about 160 days [H]. Nothing in the logs suggests it was doing useful work in that period [I].
 
-On 10-30 the owner shut everything down [V]. He had not used the lab for several months, and leaving it running cost electricity for nothing [R]. The shutdown is a pause, not a decommissioning: the hardware is intact and was powered up again for this repository's validation [H]. In December, the lab drew about 280 W at idle in total, of which about 220 W was the server [H].
+On 10-30 I shut everything down [V]. I had not used the lab for several months, and leaving it running cost electricity for nothing [R]. The shutdown is a pause, not a decommissioning: the hardware is intact and was powered up again for this repository's validation [H]. In December, the lab drew about 280 W at idle in total, of which about 220 W was the server [H].
 
 ## Cost
-Shown as proportions only. The shares are of the hardware purchases in the owner's records [V]. The records are incomplete: the UPS, the SATA SSD, replacement drives and cables are missing, so the total was somewhat higher. Two radios bought for home-automation experiments are excluded, because those experiments never started [R].
+Shown as proportions only. The shares are of the hardware purchases in my records [V]. The records are incomplete: the UPS, the SATA SSD, replacement drives and cables are missing, so the total was somewhat higher. Two radios bought for home-automation experiments are excluded, because those experiments never started [R].
 
 | Share | What |
 |---|---|

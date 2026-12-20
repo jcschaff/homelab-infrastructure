@@ -3,7 +3,7 @@
 **Date:** May 2026 · **Rationale status:** recorded
 
 ## Context
-AI coding agents run commands with wide permissions. The owner wanted them in a sandbox that is easy to create and throw away, reachable from his laptops wherever they were [V, I].
+AI coding agents run commands with wide permissions. I wanted them in a sandbox that is easy to create and throw away, reachable from my laptops wherever they were [V, I].
 
 ## Decisions
 1. **One VM per agent workload**, created and destroyed by a separate Pulumi program with its own state [V].
@@ -11,7 +11,7 @@ AI coding agents run commands with wide permissions. The owner wanted them in a 
    - Pulumi mints a single-use, pre-authorized, tagged key per VM;
    - the VM joins the tailnet on first boot;
    - UFW allows SSH only on the Tailscale interface [V].
-3. **"Disposable" means a short lifetime, not ephemeral state.** The owner noticed the word was ambiguous: the VMs must survive a proper shutdown and restart [V]. Tailscale's ephemeral nodes did not survive an overnight shutdown, so the keys were made non-ephemeral [V].
+3. **"Disposable" means a short lifetime, not ephemeral state.** I noticed the word was ambiguous: the VMs must survive a proper shutdown and restart [V]. Tailscale's ephemeral nodes did not survive an overnight shutdown, so the keys were made non-ephemeral [V].
 4. **The VM is the sandbox.** The agent user is in the `docker` group, which is root-equivalent, and that was accepted [V].
 5. **Tools installed at first boot** (Docker, Node, Python, AI coding CLIs), not pinned [V]. That fits VMs meant to carry current tools [I].
 

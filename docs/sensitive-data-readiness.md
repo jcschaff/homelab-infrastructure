@@ -66,4 +66,4 @@ It is a gap list, not a design. Items marked **done** were changed in this repos
 - backups;
 - agent egress.
 
-These are the work the owner deliberately put off until he understood the system [R]. None of them was attempted on this hardware.
+These are the work I deliberately put off until I understood the system [R]. None of them was attempted on this hardware.

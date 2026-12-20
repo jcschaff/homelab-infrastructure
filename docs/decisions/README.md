@@ -3,8 +3,8 @@
 Ten records, written in December 2026 about decisions made between February and May 2026. They are retrospective: none of them existed as a document at the time.
 
 Each record has a **rationale status** line, so it is clear how much of the "why" is known:
-- **recorded:** the reasoning is in a record from the time (commit message, design note, the owner's own prompts);
-- **recalled:** the owner remembers the reasoning, but it was not written down;
+- **recorded:** the reasoning is in a record from the time (commit message, design note, my own prompts);
+- **recalled:** I remember the reasoning, but it was not written down;
 - **partly reconstructed:** some reasoning is recalled, and the rest is inferred and marked as such;
 - **not recorded:** the decision is known; the reasoning is not.
 
@@ -23,4 +23,4 @@ Evidence labels in the text are as in [history.md](../history.md).
 | [0009](0009-agent-vms.md) | Disposable AI-coding VMs on Tailscale | recorded |
 | [0010](0010-power-and-backups.md) | Power protection proportional to one experimental server; backups planned but deferred | recalled and recorded |
 
-The choice of Proxmox VE is not a record, because nothing about it is known beyond the choice itself. The owner read about it before planning began, and was satisfied with it, but did not write down or recall the trade-offs [R].
+The choice of Proxmox VE is not a record, because nothing about it is known beyond the choice itself. I read about it before planning began and was satisfied with it, but I did not write down the trade-offs and don't recall them [R].
