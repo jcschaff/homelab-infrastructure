@@ -62,7 +62,7 @@ No real deployment values are in this repository:
 | [docs/validation.md](docs/validation.md) | What was validated on the hardware; defects found; power and inference measurements |
 | [docs/reconstruction-changes.md](docs/reconstruction-changes.md) | Every change from the original code, with the reason |
 
-Pending: the owner's own paragraph in the methodology.
+Pending: the owner's final wording of his paragraph in the methodology (a draft is in place).
 
 ## Using the code
 Requirements: Node 24, plus the Pulumi CLI, Docker and gitleaks where used.
