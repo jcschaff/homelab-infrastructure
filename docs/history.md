@@ -8,6 +8,7 @@ Evidence labels used in this document:
 - **[M]** an AI assistant's note written at the time (contemporaneous, but not the owner's words);
 - **[R]** recalled by the owner in December 2026;
 - **[I]** inferred;
+- **[N]** newly implemented in the December 2026 reconstruction;
 - **[?]** unknown.
 
 ## Summary
