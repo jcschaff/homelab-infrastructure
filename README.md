@@ -1,6 +1,6 @@
 # homelab-infrastructure
 
-A retrospective engineering record of a single-node homelab. It was built and run from February to October 2026, then powered down to save electricity. Parts of its automation were rebuilt in December 2026 and validated against the same hardware.
+A retrospective engineering record of a single-node homelab. It was built and run from February to October 2026, then paused: powered down to save electricity, after several months without use. Parts of its automation were rebuilt in December 2026 and validated against the same hardware.
 
 This is not a template or a maintained project. It documents one real system: what was built, why, what worked, and what did not.
 

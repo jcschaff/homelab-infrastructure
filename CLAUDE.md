@@ -3,7 +3,7 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## What this repository is
-- A retrospective engineering record of one real single-node homelab, built and run Feb–Oct 2026 and powered down for cost.
+- A retrospective engineering record of one real single-node homelab, built and run Feb–Oct 2026, then paused (powered down) for cost.
 - Parts of its automation are reconstructed in Dec 2026 and validated against the real hardware.
 - The repo is intended for publication. Its git history is the reconstruction's own history: never backdate, simulate past development, or copy the original repositories' history.
 

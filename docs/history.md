@@ -1,6 +1,6 @@
 # History
 
-How the lab came about, what it was used for, and how it ended. All dates are 2026.
+How the lab came about, what it was used for, and why it was paused. All dates are 2026.
 
 Evidence labels used in this document:
 - **[V]** verified in a record from the time: repository and git history, infrastructure-as-code state, device logs, or the owner's own prompts to the AI assistant;
@@ -13,7 +13,7 @@ Evidence labels used in this document:
 
 ## Summary
 
-The lab was planned in February, built in March, and used mostly for AI infrastructure in April and May. It then ran idle until it was shut down at the end of October to save electricity.
+The lab was planned in February, built in March, and used mostly for AI infrastructure in April and May. It then ran idle until the end of October, when the owner paused it: he powered it down to save electricity, having not used it for several months [R].
 
 It had three goals [R]:
 1. Learn networking on a real firewall and switch.
@@ -49,7 +49,7 @@ The goals were met unevenly:
 | 05-19 | Weekly generator test; the network gear went down, so the lab was unreachable | V |
 | 05-22 | UPS installed. Last development activity | V, H |
 | 05-23 | Server powered on by hand after the UPS work. It then ran **without interruption until 10-30** | H |
-| 10-30 | Shut down by hand (power buttons, then UPS) to save electricity | V, H |
+| 10-30 | Paused: shut down by hand (power buttons, then UPS) to save electricity | V, H |
 | after 10-30 | Home internet provider and router replaced. The lab was off | R |
 | 12-19 | Two validation sessions on the hardware for this repository | H |
 
@@ -109,10 +109,10 @@ The iDRAC's power log supports this: it records no loss of AC power on any Tuesd
 
 A UPS (CyberPower CP1500PFCLCD) was installed on 05-22. When power returned that day, the server stayed off [M] and was started by hand early the next day [H]. A note from the time attributes this to the BIOS AC-recovery setting being off [M]. By December, the setting was "restore last state" [H]. When it was changed is not recorded [?].
 
-### Idle and shutdown (June–October)
+### Idle and paused (June–October)
 Development activity stops after 05-22 [V]. The server ran from 05-23 to 10-30 without a single restart: about 160 days [H]. Nothing in the logs suggests it was doing useful work in that period [I].
 
-On 10-30 the owner shut everything down to save electricity [V]. In December, the lab drew about 280 W at idle in total, of which about 220 W was the server [H].
+On 10-30 the owner shut everything down [V]. He had not used the lab for several months, and leaving it running cost electricity for nothing [R]. The shutdown is a pause, not a decommissioning: the hardware is intact and was powered up again for this repository's validation [H]. In December, the lab drew about 280 W at idle in total, of which about 220 W was the server [H].
 
 ## Cost
 Shown as proportions only. The shares are of the hardware purchases in the owner's records [V]. The records are incomplete: the UPS, the SATA SSD, replacement drives and cables are missing, so the total was somewhat higher. Two radios bought for home-automation experiments are excluded, because those experiments never started [R].
@@ -129,7 +129,7 @@ Shown as proportions only. The shares are of the hardware purchases in the owner
 Three things stand out:
 - **The SAS SSDs were the largest discretionary purchase, a third of the total.** That volume held every VM disk the lab ever had [H].
 - **Network equipment was cheap used.** The firewall and the first switch together cost less than the quiet replacement switch.
-- **Running cost.** At about 280 W around the clock, the lab used roughly 2,450 kWh a year [H]. Electricity is what ended it [V, R].
+- **Running cost.** At about 280 W around the clock, the lab used roughly 2,450 kWh a year [H]. Since the lab was unused, that is why it was paused rather than left running [V, R].
 
 ## What the lab was not
 - **Not a production system.** Nothing depended on it, it had no monitoring, and it had no backups [V, H]. Backups were planned, but never urgent for an experimental server with nothing irreplaceable on it, and were not set up [R].

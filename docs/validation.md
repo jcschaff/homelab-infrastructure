@@ -93,7 +93,7 @@ Read from the UPS display (total for everything on it, coarse) and, for the serv
 | Idle, with the reconstructed VMs also running | – | about 300 W |
 | CPU inference, 16 vCPUs busy (Qwen3-30B-A3B) | – | 414 W |
 
-The firewall and switch together draw about 50 W. At idle the lab used roughly 2,450 kWh a year, which is the cost behind the October shutdown.
+The firewall and switch together draw about 50 W. At idle the lab used roughly 2,450 kWh a year, which is why the unused lab was paused in October.
 
 ### CPU inference
 Ollama on a 16-vCPU VM, Q4_K_M models, a prompt of one sentence, about 800–1,200 generated tokens.
