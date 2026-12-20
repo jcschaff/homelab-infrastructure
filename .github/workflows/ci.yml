@@ -13,6 +13,7 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version-file: .nvmrc, cache: npm }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q libimage-exiftool-perl shellcheck   # exiftool: the guard's image-metadata check
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
@@ -22,7 +23,7 @@ jobs:
         env: { GUARD_NO_DENYLIST: "1" }
       - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
         env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
-      - run: sudo apt-get install -y shellcheck && npm run lint:sh
+      - run: npm run lint:sh
       - name: Compose file is valid with the example environment
         working-directory: ai-platform
         run: sed 's/=changeme$/=x/' .env.example > .env && docker compose config -q
