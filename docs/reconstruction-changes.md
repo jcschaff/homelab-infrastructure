@@ -8,7 +8,7 @@ The operational code in this repo is ported from the original private repositori
 
 Everything else is kept as it was, including known limitations. Each change is listed here, original → change → reason.
 
-Status of the whole list: **not yet validated on the hardware** (planned for the validation session).
+Status: validated on the hardware on 2026-12-19, except where a row says otherwise. Results are in [validation.md](validation.md).
 
 ## Repository-wide
 | Kind | Original | Change | Reason |
