@@ -27,6 +27,12 @@ test("a CIDR wider than its allowed range is flagged", () => {
   assert.deepEqual(kinds(`${j(172, 30, 0, 0)}/12`), ["ipv4"]);
 });
 
+test("the default route 0.0.0.0/0 passes; other /0 values do not", () => {
+  assert.deepEqual(kinds(`route ${j(0, 0, 0, 0)}/0 next-hop ${j(172, 30, 100, 1)}`), []);
+  assert.deepEqual(kinds(`${j(10, 0, 0, 0)}/0`), ["ipv4"]);
+  assert.deepEqual(kinds(`${j(0, 0, 0, 0)}/8`), ["ipv4"]);
+});
+
 test("version-like and invalid dotted numbers", () => {
   assert.deepEqual(kinds(`v${j(1, 2, 3, 4)}`), []); // preceded by a word char
   assert.deepEqual(kinds(j(999, 1, 1, 1)), []);

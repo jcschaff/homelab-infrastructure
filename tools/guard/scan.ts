@@ -81,6 +81,9 @@ export function scanSynthetic(text: string, allow: Allowlist): Finding[] {
       const ip = ipToInt(m[1]);
       if (ip === null) continue; // e.g. 999.1.1.1: not an address
       const prefix = m[2] === undefined ? 32 : Number(m[2]);
+      // 0.0.0.0/0 is "any address" (default route, match-any). It names no network.
+      // Exact match only: an allowlist entry with /0 would let every address through.
+      if (ip === 0 && prefix === 0) continue;
       // An address/CIDR passes if its whole range sits inside an allowed range.
       const ok = cidrs.some((c) => c.bits <= prefix && inCidr(ip, c));
       if (!ok) out.push({ check: "synthetic", kind: "ipv4", line: n, value: m[0], masked: m[1].split(".")[0] + ".x.x.x" });
