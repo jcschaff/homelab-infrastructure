@@ -46,7 +46,13 @@ Changes made while rebuilding are limited to parameterization, version pinning, 
 No real deployment values are in this repository:
 - Real addresses, hostnames, credentials and state live in a separate private repository, which the code finds through `HOMELAB_SITE_DIR` or `git config homelab.siteDir`.
 - Examples and tests use synthetic values only: `lab.example`, `172.30.0.0/16`, the RFC 5737 ranges.
-- A leak guard (`tools/guard`) enforces this in git hooks and CI. It checks that every address, MAC, e-mail and private hostname is synthetic, and compares commits against a private denylist.
+- A leak guard (`tools/guard`) checks this in git hooks and CI:
+  - every IPv4 address, MAC address, e-mail address and private-TLD hostname it recognizes must be on a public allowlist of synthetic values;
+  - files, paths and commit messages are compared with a private denylist (patterns and hashed secrets);
+  - gitleaks looks for secrets;
+  - images must carry no metadata.
+
+  It is pattern-based. It does not understand IPv6, and it cannot recognize a private value written in a form it doesn't know. It is a safety net under a manual review, not a guarantee.
 
 ## Documentation
 | Document | Content |

@@ -41,5 +41,5 @@ npm run guard -- add-secret <id>               # interactive; stores only a SHA-
 ## Leak guard (`tools/guard`)
 - **Synthetic-only check:** IPv4, MAC, e-mail and private-TLD hostnames must be on the public allowlist. Needs no private data, so it also runs in CI with `GUARD_NO_DENYLIST=1`.
 - **Denylist check:** regexes and secret hashes from the private site repo. Cannot be overridden inline.
-- **Hooks** (`tools/hooks`, enabled by setup): pre-commit scans staged files; pre-push scans every pushed commit's files, paths and messages. Both also run gitleaks and fail closed if the denylist, Node 24 or gitleaks is missing.
+- **Hooks** (`tools/hooks`, enabled by setup): pre-commit scans staged files; pre-push scans the files, paths and messages of every commit the destination remote does not already have. Both also run gitleaks and fail closed if the denylist, Node 24 or gitleaks is missing.
 - Output masks values. `--show` reveals them; use it only locally, never in logs.
