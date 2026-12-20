@@ -121,9 +121,9 @@ section_ailab() {
     "docker-version|docker version" \
     "images-digests|docker image ls --digests --format 'table {{.Repository}}\t{{.Tag}}\t{{.Digest}}\t{{.ID}}\t{{.CreatedAt}}'" \
     "containers|docker ps -a --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'" \
-    "container-images|docker inspect --format '{{.Name}} {{.Config.Image}} {{.Image}}' \$(docker ps -aq)" \
-    "compose-dir|docker inspect --format '{{index .Config.Labels \"com.docker.compose.project.working_dir\"}}' \$(docker ps -aq) | sort -u" \
-    "compose-git|cd \"\$(docker inspect --format '{{index .Config.Labels \"com.docker.compose.project.working_dir\"}}' \$(docker ps -aq) | sort -u | head -1)\" && git log -3 --format='%h %ad %s' --date=short && git status --short" \
+    "container-images|docker inspect --format '{{.Name}} {{.Config.Image}} {{.Image}}' \$(docker ps -aq --filter label=com.docker.compose.project.working_dir)" \
+    "compose-dir|docker inspect --format '{{index .Config.Labels \"com.docker.compose.project.working_dir\"}}' \$(docker ps -aq --filter label=com.docker.compose.project.working_dir) | sort -u" \
+    "compose-git|cd \"\$(docker inspect --format '{{index .Config.Labels \"com.docker.compose.project.working_dir\"}}' \$(docker ps -aq --filter label=com.docker.compose.project.working_dir) | sort -u | head -1)\" && git log -3 --format='%h %ad %s' --date=short && git status --short" \
     "ollama-models|docker exec \$(docker ps -qf name=ollama) ollama list"; do
     run ailab "${c%%|*}" "$t" "${c#*|}"
   done
@@ -131,7 +131,7 @@ section_ailab() {
 
 section_usage() {
   local t; t=$(vm_target ailab)
-  local cd_compose="cd \"\$(docker inspect --format '{{index .Config.Labels \"com.docker.compose.project.working_dir\"}}' \$(docker ps -aq) | sort -u | head -1)\""
+  local cd_compose="cd \"\$(docker inspect --format '{{index .Config.Labels \"com.docker.compose.project.working_dir\"}}' \$(docker ps -aq --filter label=com.docker.compose.project.working_dir) | sort -u | head -1)\""
   run usage "langfuse-traces-by-month" "$t" \
     "$cd_compose && docker compose exec -T clickhouse sh -c 'clickhouse-client --password \"\$CLICKHOUSE_PASSWORD\" --query \"SELECT toStartOfMonth(timestamp) AS month, count() AS traces FROM traces GROUP BY month ORDER BY month FORMAT PrettyCompact\"'"
   run usage "litellm-calls-by-month" "$t" \
