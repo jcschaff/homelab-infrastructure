@@ -52,10 +52,12 @@ No real deployment values are in this repository:
 | Document | Content |
 |---|---|
 | [docs/history.md](docs/history.md) | Goals, timeline and phases, February–December 2026 |
+| [docs/architecture.md](docs/architecture.md) | Hardware, network, virtualization, storage, the AI platform and agent VMs as built |
+| [docs/decisions/](docs/decisions/README.md) | Ten retrospective decision records, each with how much of its rationale is known |
 | [docs/validation.md](docs/validation.md) | What was validated on the hardware; defects found; power and inference measurements |
 | [docs/reconstruction-changes.md](docs/reconstruction-changes.md) | Every change from the original code, with the reason |
 
-In progress: architecture, decision records, lessons, sensitive-data readiness, methodology, runbooks, and the sanitized network configuration.
+In progress: lessons, sensitive-data readiness, methodology, runbooks, and the sanitized network configuration.
 
 ## Using the code
 Requirements: Node 24, plus the Pulumi CLI, Docker and gitleaks where used.
