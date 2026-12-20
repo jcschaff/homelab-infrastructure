@@ -183,7 +183,7 @@ services:
       LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
       LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
       LANGFUSE_OTEL_HOST: http://langfuse-web:3000
-      REMOTE_OLLAMA_BASE_URL: ${REMOTE_OLLAMA_BASE_URL:?Set REMOTE_OLLAMA_BASE_URL in .env}
+      REMOTE_OLLAMA_BASE_URL: ${REMOTE_OLLAMA_BASE_URL:-}   # optional: empty = no remote Ollama
     volumes:
       - ./platform/litellm/config.yaml:/app/config.yaml:ro
     command: ["--config", "/app/config.yaml", "--port", "4000"]

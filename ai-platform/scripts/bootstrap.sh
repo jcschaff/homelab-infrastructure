@@ -21,7 +21,7 @@ if [ ! -f .env ]; then
     esac
   done < .env.example > .env
   echo
-  echo ">>> .env created. Set LAB_DOMAIN and REMOTE_OLLAMA_BASE_URL, add provider"
+  echo ">>> .env created. Set LAB_DOMAIN (and REMOTE_OLLAMA_BASE_URL if any), add provider"
   echo ">>> API keys if wanted, then re-run this script. <<<"
   exit 0
 fi
