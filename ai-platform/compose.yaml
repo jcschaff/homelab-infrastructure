@@ -9,7 +9,7 @@ services:
   # --- Storage layer ---
 
   postgres:
-    image: pgvector/pgvector:pg17
+    image: pgvector/pgvector:pg17@sha256:494dff7e67e7bc2c826b94c331364978d145ebb86fd338154138b084223b7f67
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-ailab}
@@ -26,7 +26,7 @@ services:
       retries: 5
 
   clickhouse:
-    image: clickhouse/clickhouse-server:24
+    image: clickhouse/clickhouse-server:24@sha256:2113951827761e37c386b37f716dbdf8522b9172488a44b97a96fe6059e172a8
     restart: unless-stopped
     environment:
       CLICKHOUSE_USER: default
@@ -46,7 +46,7 @@ services:
       retries: 5
 
   redis:
-    image: redis:7
+    image: redis:7@sha256:a5995dfdf108997f8a7c9587f54fad5e94ed5848de5236a6b28119e99efd67e0
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -55,7 +55,11 @@ services:
       retries: 5
 
   minio:
-    image: minio/minio
+    # Pinned digest: the image that ran on the original VM. MinIO no longer
+    # serves these images from public registries (checked 2026-12), so a fresh
+    # pull fails; load them from a saved copy (`docker save` / `docker load`)
+    # or replace MinIO. See docs/reconstruction-changes.md.
+    image: minio/minio:latest@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
@@ -70,7 +74,7 @@ services:
       retries: 5
 
   minio-init:
-    image: minio/mc
+    image: minio/mc:latest@sha256:a7fe349ef4bd8521fb8497f55c6042871b2ae640607cf99d9bede5e9bdf11727
     depends_on:
       minio:
         condition: service_healthy
@@ -86,7 +90,7 @@ services:
   # --- LLM serving ---
 
   ollama:
-    image: ollama/ollama:latest
+    image: ollama/ollama:latest@sha256:0455f166da85b1d07f694c33ba09278ca649603c0611ba8e46272b16eed7fccd
     restart: unless-stopped
     volumes:
       - ollama_data:/root/.ollama
@@ -100,7 +104,7 @@ services:
   # --- Observability ---
 
   langfuse-web:
-    image: langfuse/langfuse:3
+    image: langfuse/langfuse:3@sha256:5162f58ca7f4861154c38debd7f5de4e77f1f6522fd32170b4fcea8db668f61b
     restart: unless-stopped
     depends_on:
       postgres:
@@ -147,7 +151,7 @@ services:
       start_period: 60s
 
   langfuse-worker:
-    image: langfuse/langfuse-worker:3
+    image: langfuse/langfuse-worker:3@sha256:86c9e101007e25af35a4022340e1bc32fa7d2b05d458bbf96d639694565ca9f1
     restart: unless-stopped
     depends_on:
       postgres:
@@ -164,7 +168,7 @@ services:
   # --- API Gateway ---
 
   litellm:
-    image: ghcr.io/berriai/litellm:main-latest
+    image: ghcr.io/berriai/litellm:main-latest@sha256:7c311546c25e7bb6e8cafede9fcd3d0d622ac636b5c9418befaa32e85dfb0186
     restart: unless-stopped
     depends_on:
       postgres:
@@ -193,7 +197,7 @@ services:
   # --- Web UI ---
 
   openwebui:
-    image: ghcr.io/open-webui/open-webui:main
+    image: ghcr.io/open-webui/open-webui:main@sha256:c2e4723fdbca5de8f9f0529e22b78acf5bc312a88da730bed88860063d028fe8
     restart: unless-stopped
     depends_on:
       litellm:
@@ -217,7 +221,7 @@ services:
   # --- Reverse Proxy ---
 
   caddy:
-    image: caddy:2
+    image: caddy:2@sha256:1e40b251ca9639ead7b5cd2cedcc8765adfbabb99450fe23f130eefabf50f4bc
     restart: unless-stopped
     depends_on:
       litellm:
