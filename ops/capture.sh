@@ -25,7 +25,7 @@ base="$site/captures/$stamp"
 mkdir -p "$base"
 
 # One SSH connection per host (one password prompt for the iDRAC).
-ctl=$(mktemp -d)
+ctl=$(mktemp -d /tmp/hlcap.XXXXXX)   # short path: macOS limits socket paths to 104 bytes
 trap 'for s in "$ctl"/*; do [ -S "$s" ] && ssh -o ControlPath="$s" -O exit x 2>/dev/null; done; rm -rf "$ctl"' EXIT
 MUX=(-o ControlMaster=auto -o "ControlPath=$ctl/%C" -o ControlPersist=120)
 
