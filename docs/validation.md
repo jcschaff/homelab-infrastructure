@@ -120,6 +120,6 @@ Two measurement notes:
 - **The DNS record generator** (2026-12-20). With the real `site.yaml`, it reproduces the DNS-proxy lines of the captured SRX configuration, apart from the deliberate move of the AI-platform aliases to the reconstruction VM (see [network/README.md](../network/README.md)).
 
 ## Not validated
-- `ops/lab-startup.sh`, and `lab-connect` from a cold ARP cache: next power-up.
+- `ops/lab-startup.sh`, `lab-connect` from a cold ARP cache, and the corrected iDRAC step of `lab-shutdown` (D6): next power-up.
 - Langfuse tracing on the new stack. It needs an account created in the UI, which was skipped.
 - The network configuration is documented, not managed by this repository, so there is nothing to validate there beyond the captures.
