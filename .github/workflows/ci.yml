@@ -9,9 +9,9 @@ jobs:
   check:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0 }
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version-file: .nvmrc, cache: npm }
       - run: sudo apt-get update -q && sudo apt-get install -y -q libimage-exiftool-perl shellcheck   # exiftool: the guard's image-metadata check
       - run: npm ci
@@ -21,13 +21,13 @@ jobs:
       - name: Leak guard (synthetic-only, whole history)
         run: npm run guard -- --history
         env: { GUARD_NO_DENYLIST: "1" }
-      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
       - run: npm run lint:sh
       - name: Compose file is valid with the example environment
         working-directory: ai-platform
         run: sed 's/=changeme$/=x/' .env.example > .env && docker compose config -q
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Clients (lockfile, lint, types)
         working-directory: ai-platform/clients
         run: uv lock --check && uv sync --frozen --all-packages && uv run ruff check . && uv run mypy
