@@ -11,7 +11,7 @@ Two tiers:
 - **Operational:** rebuilt, parameterized code validated on the hardware.
 - **Historical record:** documented, not re-validated.
 
-Every claim in docs carries its evidence status: verified, recalled by the owner, inferred, newly implemented, proposed, or unknown. Never present an assumption or a reconstruction as original fact.
+Docs are written in the first person ("I" is the owner); the README's authorship note discloses the heavy AI assistance, so docs don't hedge credit sentence by sentence. Every claim in docs carries its evidence status: verified, recalled by the owner, inferred, newly implemented, proposed, or unknown. Never present an assumption or a reconstruction as original fact.
 
 ## Public / private split (hard rules)
 - **No real deployment values in this repo, ever.** Real addresses, hostnames, domain, MACs, serials, usernames and secrets live in the private site repo. The code finds it via `HOMELAB_SITE_DIR` or `git config homelab.siteDir`.
