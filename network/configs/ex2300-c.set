@@ -1,0 +1,81 @@
+# EX2300-C-12P (Junos 18.2R3-S2.9): configuration as captured on 2026-12-19 (`show configuration | display set`).
+# Sanitized for publication:
+#   - 2 credential line(s) removed (root password hash, SSH public key);
+#   - device serial number removed from 2 DHCP vendor-id value(s);
+#   - addresses mapped to the synthetic plan (host part kept), domain replaced by lab.example.
+# Everything else is verbatim, including factory defaults that were never removed.
+set version 18.2R3-S2.9
+set groups phcd_user_script system scripts op allow-url-for-python
+set groups phcd_user_script system scripts language python
+set apply-groups phcd_user_script
+set system host-name ex2300
+set system auto-snapshot
+set system name-server 172.30.100.1
+set system services ssh root-login allow
+set system services ssh protocol-version v2
+set system syslog user * any emergency
+set system syslog file messages any notice
+set system syslog file messages authorization info
+set system syslog file interactive-commands interactive-commands any
+set system processes dhcp-service traceoptions file dhcp_logfile
+set system processes dhcp-service traceoptions file size 10m
+set system processes dhcp-service traceoptions level all
+set system processes dhcp-service traceoptions flag all
+set system phone-home server https://redirect.juniper.net
+set system phone-home rfc-compliant
+set chassis redundancy graceful-switchover
+set interfaces ge-0/0/0 unit 0 family ethernet-switching interface-mode trunk
+set interfaces ge-0/0/0 unit 0 family ethernet-switching vlan members management
+set interfaces ge-0/0/0 unit 0 family ethernet-switching vlan members servers
+set interfaces ge-0/0/0 unit 0 family ethernet-switching vlan members lab-devices
+set interfaces ge-0/0/0 unit 0 family ethernet-switching storm-control default
+set interfaces ge-0/0/1 unit 0 family ethernet-switching interface-mode access
+set interfaces ge-0/0/1 unit 0 family ethernet-switching vlan members management
+set interfaces ge-0/0/1 unit 0 family ethernet-switching storm-control default
+set interfaces ge-0/0/2 unit 0 family ethernet-switching interface-mode access
+set interfaces ge-0/0/2 unit 0 family ethernet-switching vlan members management
+set interfaces ge-0/0/2 unit 0 family ethernet-switching storm-control default
+set interfaces ge-0/0/3 unit 0 family ethernet-switching storm-control default
+set interfaces ge-0/0/4 unit 0 family ethernet-switching storm-control default
+set interfaces ge-0/0/5 unit 0 family ethernet-switching storm-control default
+set interfaces ge-0/0/6 unit 0 family ethernet-switching storm-control default
+set interfaces ge-0/0/7 unit 0 family ethernet-switching storm-control default
+set interfaces ge-0/0/8 unit 0 family ethernet-switching storm-control default
+set interfaces ge-0/0/9 unit 0 family ethernet-switching storm-control default
+set interfaces ge-0/0/10 unit 0 family ethernet-switching storm-control default
+set interfaces ge-0/0/11 unit 0 family ethernet-switching storm-control default
+set interfaces ge-0/1/0 unit 0 family ethernet-switching storm-control default
+set interfaces xe-0/1/0 unit 0 family ethernet-switching storm-control default
+set interfaces ge-0/1/1 unit 0 family ethernet-switching storm-control default
+set interfaces xe-0/1/1 unit 0 family ethernet-switching storm-control default
+set interfaces irb unit 0 family inet dhcp vendor-id Juniper-ex2300-c-12p
+set interfaces irb unit 100 family inet address 172.30.100.2/24
+set interfaces vme unit 0 family inet dhcp vendor-id Juniper-ex2300-c-12p
+set forwarding-options storm-control-profiles default all
+set routing-options static route 0.0.0.0/0 next-hop 172.30.100.1
+set protocols lldp interface all
+set protocols lldp-med interface all
+set protocols igmp-snooping vlan default
+set protocols rstp interface ge-0/0/0
+set protocols rstp interface ge-0/0/1
+set protocols rstp interface ge-0/0/2
+set protocols rstp interface ge-0/0/3
+set protocols rstp interface ge-0/0/4
+set protocols rstp interface ge-0/0/5
+set protocols rstp interface ge-0/0/6
+set protocols rstp interface ge-0/0/7
+set protocols rstp interface ge-0/0/8
+set protocols rstp interface ge-0/0/9
+set protocols rstp interface ge-0/0/10
+set protocols rstp interface ge-0/0/11
+set protocols rstp interface ge-0/1/0
+set protocols rstp interface xe-0/1/0
+set protocols rstp interface ge-0/1/1
+set protocols rstp interface xe-0/1/1
+set poe interface all
+set vlans default vlan-id 1
+set vlans default l3-interface irb.0
+set vlans lab-devices vlan-id 20
+set vlans management vlan-id 100
+set vlans management l3-interface irb.100
+set vlans servers vlan-id 10

@@ -22,7 +22,7 @@ The owner questioned both halves while building it [V]:
 Neither was changed.
 
 ## Consequences
-- Any device on the home network could reach the hypervisor, the iDRAC and the network devices [V]. This is the first item in [sensitive-data-readiness.md](../sensitive-data-readiness.md) (in progress).
+- Any device on the home network could reach the hypervisor, the iDRAC and the network devices [V]. This is the first item in [sensitive-data-readiness.md](../sensitive-data-readiness.md).
 - **Fragile coupling to the home network.** The lab became unreachable or needed rework after each change on the home side [V, H]:
   - a subnet collision after the move (04-23);
   - a router unplugged during UPS work (05-22);

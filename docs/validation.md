@@ -116,8 +116,10 @@ Two measurement notes:
 - Ollama 0.20.2 refused the 18 GB model on the 32 GB VM at first. It checks *free* memory and ignores the page cache left by the downloads. Dropping the cache fixed it.
 - One qwen2.5:7b run overlapped briefly with another model load. The table uses the clean run.
 
+## Checked offline
+- **The DNS record generator** (2026-12-20). With the real `site.yaml`, it reproduces the DNS-proxy lines of the captured SRX configuration, apart from the deliberate move of the AI-platform aliases to the reconstruction VM (see [network/README.md](../network/README.md)).
+
 ## Not validated
 - `ops/lab-startup.sh`, and `lab-connect` from a cold ARP cache: next power-up.
-- The DNS record generator against the live firewall: to be checked offline against the captured configuration.
 - Langfuse tracing on the new stack. It needs an account created in the UI, which was skipped.
 - The network configuration is documented, not managed by this repository, so there is nothing to validate there beyond the captures.

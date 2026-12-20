@@ -38,7 +38,7 @@ The server's front-panel power and the iDRAC's power log are the authority on wh
 **SRX** [H]:
 - Zones: `untrust` (the WAN port) and `trust` (trunk sub-interfaces for VLANs 10, 20 and 100).
 - Source NAT from trust to untrust.
-- **Policies are permit-all in every direction, including untrust → trust.** That is what lets the home LAN reach the management network. It is the main reason the lab was not ready for sensitive data (see [sensitive-data-readiness.md](sensitive-data-readiness.md), in progress).
+- **Policies are permit-all in every direction, including untrust → trust.** That is what lets the home LAN reach the management network. It is the main reason the lab was not ready for sensitive data (see [sensitive-data-readiness.md](sensitive-data-readiness.md)).
 - DNS: the SRX's DNS proxy answers for the lab domain from static entries and forwards everything else. It lives on the firewall so that names keep working when VMs or the hypervisor are down [V].
 - Factory-default leftovers were never cleaned up: an unused LTE interface, a DHCP client on a spare port, phone-home and TFTP services. The web UI was reachable from the WAN side [H].
 
@@ -123,7 +123,7 @@ flowchart TB
   - `ops/lab-shutdown.sh`: VMs, hypervisor, server, switch, firewall, in that order;
   - `ops/console.sh`: serial consoles.
 - No monitoring or alerting [V].
-- **Configuration source of truth:** the device configurations themselves, plus documentation and a manual sync checklist [V]. In this repository, one `site.yaml` drives the code, and the DNS entries for the SRX are generated from it (`node tools/site/cli.ts dns`). The output is pasted by hand; nothing pushes to network devices.
+- **Configuration source of truth:** the device configurations themselves, plus documentation and a manual sync checklist [V]. In this repository, one `site.yaml` drives the code, and the DNS entries for the SRX are generated from it (`node tools/site/cli.ts dns`). The output is pasted by hand; nothing pushes to network devices. The sanitized device configurations are in [network/configs](../network/README.md).
 
 ## Power
 

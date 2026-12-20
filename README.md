@@ -9,7 +9,7 @@ This is not a template or a maintained project. It documents one real system: wh
 ## How this repository came about
 - The original work lived in private repositories that contain real addresses, credentials and personal context. They stay private.
 - This repository was reconstructed from them in December 2026. Its git history is the reconstruction's own history, not the original development history, and nothing in it is backdated.
-- The original work and the reconstruction were both done with an AI coding assistant. How that affected the work is part of the record ([docs/methodology.md](docs/methodology.md), in progress).
+- The original work and the reconstruction were both done with an AI coding assistant. How that affected the work is part of the record ([docs/methodology.md](docs/methodology.md)).
 - Every claim in the documentation carries an evidence label: verified in a record from the time, verified on the hardware in December, recalled by the owner, inferred, or unknown.
 
 ## The system
@@ -56,10 +56,13 @@ No real deployment values are in this repository:
 | [docs/decisions/](docs/decisions/README.md) | Ten retrospective decision records, each with how much of its rationale is known |
 | [docs/lessons.md](docs/lessons.md) | Dated incidents, hindsight findings, and what was planned but never done |
 | [docs/sensitive-data-readiness.md](docs/sensitive-data-readiness.md) | What would have had to change before trusting the lab with sensitive data |
+| [docs/methodology.md](docs/methodology.md) | How AI assistants were used to build the lab and to reconstruct it |
+| [docs/runbooks/](docs/runbooks/README.md) | Procedures as carried out on the hardware: power up and down, lab VM and AI platform, agent VM |
+| [network/](network/README.md) | Sanitized SRX and EX configurations, and how they were sanitized |
 | [docs/validation.md](docs/validation.md) | What was validated on the hardware; defects found; power and inference measurements |
 | [docs/reconstruction-changes.md](docs/reconstruction-changes.md) | Every change from the original code, with the reason |
 
-In progress: methodology, runbooks, and the sanitized network configuration.
+Pending: the owner's own paragraph in the methodology.
 
 ## Using the code
 Requirements: Node 24, plus the Pulumi CLI, Docker and gitleaks where used.

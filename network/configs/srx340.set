@@ -1,0 +1,138 @@
+# SRX340 (Junos 23.4R2-S2.1): configuration as captured on 2026-12-19 (`show configuration | display set`).
+# Sanitized for publication:
+#   - 2 credential line(s) removed (root password hash, SSH public key);
+#   - addresses mapped to the synthetic plan (host part kept), domain replaced by lab.example.
+# Everything else is verbatim, including factory defaults that were never removed.
+set version 23.4R2-S2.1
+set system host-name srx340
+set system services netconf ssh
+set system services ssh
+set system services dns dns-proxy interface ge-0/0/1.10
+set system services dns dns-proxy interface ge-0/0/1.20
+set system services dns dns-proxy interface ge-0/0/1.100
+set system services dns dns-proxy default-domain * forwarders 8.8.8.8
+set system services dns dns-proxy default-domain * forwarders 8.8.4.4
+set system services dns dns-proxy cache ailab.lab.example inet 172.30.100.22
+set system services dns dns-proxy cache chat.lab.example inet 172.30.100.22
+set system services dns dns-proxy cache containerlab.lab.example inet 172.30.100.20
+set system services dns dns-proxy cache ex2300.lab.example inet 172.30.100.2
+set system services dns dns-proxy cache idrac.lab.example inet 172.30.100.120
+set system services dns dns-proxy cache langfuse.lab.example inet 172.30.100.22
+set system services dns dns-proxy cache litellm.lab.example inet 172.30.100.22
+set system services dns dns-proxy cache minio.lab.example inet 172.30.100.22
+set system services dns dns-proxy cache nemoclaw.lab.example inet 172.30.100.21
+set system services dns dns-proxy cache proxmox.lab.example inet 172.30.100.10
+set system services dns dns-proxy cache srx340.lab.example inet 172.30.100.1
+set system services dhcp-local-server group jdhcp-group interface fxp0.0
+set system services dhcp-local-server group jdhcp-group interface irb.0
+set system services web-management https system-generated-certificate
+set system name-server 8.8.8.8
+set system name-server 8.8.4.4
+set system name-server 172.30.100.1
+set system syslog archive size 100k
+set system syslog archive files 3
+set system syslog user * any emergency
+set system syslog file interactive-commands interactive-commands any
+set system syslog file messages any notice
+set system syslog file messages authorization info
+set system max-configurations-on-flash 5
+set system max-configuration-rollbacks 5
+set system license autoupdate url https://ae1.juniper.net/junos/key_retrieval
+set system phone-home server https://redirect.juniper.net
+set system phone-home rfc-compliant
+set chassis alarm management-ethernet link-down ignore
+set security screen ids-option untrust-screen icmp ping-death
+set security screen ids-option untrust-screen ip source-route-option
+set security screen ids-option untrust-screen ip tear-drop
+set security screen ids-option untrust-screen tcp syn-flood alarm-threshold 1024
+set security screen ids-option untrust-screen tcp syn-flood attack-threshold 200
+set security screen ids-option untrust-screen tcp syn-flood source-threshold 1024
+set security screen ids-option untrust-screen tcp syn-flood destination-threshold 2048
+set security screen ids-option untrust-screen tcp syn-flood timeout 20
+set security screen ids-option untrust-screen tcp land
+set security nat source rule-set nat-out from zone trust
+set security nat source rule-set nat-out to zone untrust
+set security nat source rule-set nat-out rule snat match source-address 0.0.0.0/0
+set security nat source rule-set nat-out rule snat then source-nat interface
+set security policies from-zone trust to-zone trust policy trust-to-trust match source-address any
+set security policies from-zone trust to-zone trust policy trust-to-trust match destination-address any
+set security policies from-zone trust to-zone trust policy trust-to-trust match application any
+set security policies from-zone trust to-zone trust policy trust-to-trust then permit
+set security policies from-zone trust to-zone trust policy intra-trust match source-address any
+set security policies from-zone trust to-zone trust policy intra-trust match destination-address any
+set security policies from-zone trust to-zone trust policy intra-trust match application any
+set security policies from-zone trust to-zone trust policy intra-trust then permit
+set security policies from-zone trust to-zone untrust policy trust-to-untrust match source-address any
+set security policies from-zone trust to-zone untrust policy trust-to-untrust match destination-address any
+set security policies from-zone trust to-zone untrust policy trust-to-untrust match application any
+set security policies from-zone trust to-zone untrust policy trust-to-untrust then permit
+set security policies from-zone trust to-zone untrust policy allow-all match source-address any
+set security policies from-zone trust to-zone untrust policy allow-all match destination-address any
+set security policies from-zone trust to-zone untrust policy allow-all match application any
+set security policies from-zone trust to-zone untrust policy allow-all then permit
+set security policies from-zone untrust to-zone trust policy allow-mgmt match source-address any
+set security policies from-zone untrust to-zone trust policy allow-mgmt match destination-address any
+set security policies from-zone untrust to-zone trust policy allow-mgmt match application any
+set security policies from-zone untrust to-zone trust policy allow-mgmt then permit
+set security policies pre-id-default-policy then log session-close
+set security zones security-zone trust host-inbound-traffic system-services all
+set security zones security-zone trust host-inbound-traffic protocols all
+set security zones security-zone trust interfaces irb.0
+set security zones security-zone trust interfaces ge-0/0/1.10 host-inbound-traffic system-services all
+set security zones security-zone trust interfaces ge-0/0/1.10 host-inbound-traffic protocols all
+set security zones security-zone trust interfaces ge-0/0/1.20 host-inbound-traffic system-services all
+set security zones security-zone trust interfaces ge-0/0/1.20 host-inbound-traffic protocols all
+set security zones security-zone trust interfaces ge-0/0/1.100 host-inbound-traffic system-services all
+set security zones security-zone trust interfaces ge-0/0/1.100 host-inbound-traffic protocols all
+set security zones security-zone untrust screen untrust-screen
+set security zones security-zone untrust interfaces ge-0/0/0.0 host-inbound-traffic system-services dhcp
+set security zones security-zone untrust interfaces ge-0/0/0.0 host-inbound-traffic system-services tftp
+set security zones security-zone untrust interfaces ge-0/0/0.0 host-inbound-traffic system-services https
+set security zones security-zone untrust interfaces ge-0/0/0.0 host-inbound-traffic system-services ping
+set security zones security-zone untrust interfaces ge-0/0/15.0 host-inbound-traffic system-services dhcp
+set security zones security-zone untrust interfaces ge-0/0/15.0 host-inbound-traffic system-services tftp
+set security zones security-zone untrust interfaces dl0.0 host-inbound-traffic system-services tftp
+set interfaces ge-0/0/0 unit 0 family inet dhcp vendor-id Juniper-srx340
+set interfaces ge-0/0/1 vlan-tagging
+set interfaces ge-0/0/1 unit 10 vlan-id 10
+set interfaces ge-0/0/1 unit 10 family inet address 172.30.110.1/24
+set interfaces ge-0/0/1 unit 20 vlan-id 20
+set interfaces ge-0/0/1 unit 20 family inet address 172.30.120.1/24
+set interfaces ge-0/0/1 unit 100 vlan-id 100
+set interfaces ge-0/0/1 unit 100 family inet address 172.30.100.1/24
+set interfaces ge-0/0/2 unit 0 family ethernet-switching vlan members vlan-trust
+set interfaces ge-0/0/3 unit 0 family ethernet-switching vlan members vlan-trust
+set interfaces ge-0/0/4 unit 0 family ethernet-switching vlan members vlan-trust
+set interfaces ge-0/0/5 unit 0 family ethernet-switching vlan members vlan-trust
+set interfaces ge-0/0/6 unit 0 family ethernet-switching vlan members vlan-trust
+set interfaces ge-0/0/7 unit 0 family ethernet-switching vlan members vlan-trust
+set interfaces ge-0/0/8 unit 0 family ethernet-switching vlan members vlan-trust
+set interfaces ge-0/0/9 unit 0 family ethernet-switching vlan members vlan-trust
+set interfaces ge-0/0/10 unit 0 family ethernet-switching vlan members vlan-trust
+set interfaces ge-0/0/11 unit 0 family ethernet-switching vlan members vlan-trust
+set interfaces ge-0/0/12 unit 0 family ethernet-switching vlan members vlan-trust
+set interfaces ge-0/0/13 unit 0 family ethernet-switching vlan members vlan-trust
+set interfaces ge-0/0/14 unit 0 family ethernet-switching vlan members vlan-trust
+set interfaces ge-0/0/15 unit 0 family inet dhcp vendor-id Juniper-srx340
+set interfaces cl-1/0/0 dialer-options pool 1 priority 100
+set interfaces dl0 unit 0 family inet negotiate-address
+set interfaces dl0 unit 0 family inet6 negotiate-address
+set interfaces dl0 unit 0 dialer-options pool 1
+set interfaces dl0 unit 0 dialer-options dial-string 1234
+set interfaces dl0 unit 0 dialer-options always-on
+set interfaces fxp0 unit 0 family inet address 198.51.100.1/24
+set interfaces irb unit 0 family inet address 203.0.113.1/24
+set access address-assignment pool junosDHCPPool1 family inet network 198.51.100.0/24
+set access address-assignment pool junosDHCPPool1 family inet range junosRange low 198.51.100.2
+set access address-assignment pool junosDHCPPool1 family inet range junosRange high 198.51.100.254
+set access address-assignment pool junosDHCPPool1 family inet dhcp-attributes router 198.51.100.1
+set access address-assignment pool junosDHCPPool1 family inet dhcp-attributes propagate-settings ge-0/0/0.0
+set access address-assignment pool junosDHCPPool2 family inet network 203.0.113.0/24
+set access address-assignment pool junosDHCPPool2 family inet range junosRange low 203.0.113.2
+set access address-assignment pool junosDHCPPool2 family inet range junosRange high 203.0.113.254
+set access address-assignment pool junosDHCPPool2 family inet dhcp-attributes router 203.0.113.1
+set access address-assignment pool junosDHCPPool2 family inet dhcp-attributes propagate-settings ge-0/0/0.0
+set vlans vlan-trust vlan-id 3
+set vlans vlan-trust l3-interface irb.0
+set protocols l2-learning global-mode switching
+set protocols rstp interface all
