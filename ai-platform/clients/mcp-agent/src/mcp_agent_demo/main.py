@@ -19,6 +19,7 @@ import os
 import sys
 from typing import Any
 
+from mcp.client.stdio import get_default_environment
 from pydantic_ai import Agent
 from pydantic_ai.mcp import MCPServerStdio
 from pydantic_ai.models.openai import OpenAIChatModel
@@ -50,8 +51,16 @@ def make_mcp_servers() -> list[MCPServerStdio]:
     so each server lives as a regular project dependency in pyproject.toml.
     """
     return [
-        # Tavily-backed web search; reads TAVILY_API_KEY from env.
-        MCPServerStdio(sys.executable, ["-m", "mcp_server_tavily"]),
+        # Tavily-backed web search. MCP starts servers with a minimal environment
+        # (get_default_environment), so the key must be passed explicitly.
+        MCPServerStdio(
+            sys.executable,
+            ["-m", "mcp_server_tavily"],
+            env={
+                **get_default_environment(),
+                "TAVILY_API_KEY": os.environ.get("TAVILY_API_KEY", ""),
+            },
+        ),
         # Current time + timezone conversions.
         MCPServerStdio(sys.executable, ["-m", "mcp_server_time"]),
     ]
