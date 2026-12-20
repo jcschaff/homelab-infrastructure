@@ -1,4 +1,4 @@
-# 0010 Power protection and backups proportional to one experimental server
+# 0010 Power protection proportional to one experimental server; backups planned but deferred
 
 **Date:** May 2026 · **Rationale status:** recalled and recorded
 
@@ -7,7 +7,7 @@ The house has a standby generator that runs a transfer test every week [R]. The 
 
 ## Decisions
 1. **No UPS at first.** The server rode through the transfer tests on its power supplies, but the firewall and switch did not [M, H]. After a test on 05-19 left the lab unreachable, a **desktop pure-sine UPS** (CyberPower CP1500PFCLCD) was bought. A rack-mount unit was considered and skipped to save money [V].
-2. **No backups beyond the RAID volumes.** The owner judged backups by what was at stake: one experimental server, nothing irreplaceable on it [R]. Backups of VMs to the HDD volume were intended at one point, but never set up [V, H].
+2. **Backups planned, but deferred.** The owner intended to set up backups, with VMs going to the HDD volume [V, R]. It was never urgent: one experimental server, with nothing irreplaceable on it [R]. They were never set up, so the RAID volumes were the only protection [H].
 3. **Shut the lab down when it was no longer used,** to save electricity (10-30) [V, R].
 
 ## Consequences

@@ -115,6 +115,6 @@ Development activity stops after 05-22 [V]. The server ran from 05-23 to 10-30 w
 On 10-30 the owner shut everything down to save electricity [V]. In December, the lab drew about 280 W at idle in total, of which about 220 W was the server [H].
 
 ## What the lab was not
-- **Not a production system.** Nothing depended on it, it had no monitoring, and it had no backups [V, H]. Backups were deliberately proportional to an experimental single server [R].
+- **Not a production system.** Nothing depended on it, it had no monitoring, and it had no backups [V, H]. Backups were planned, but never urgent for an experimental server with nothing irreplaceable on it, and were not set up [R].
 - **Not used for sensitive data** [R].
 - **Not internet-facing.** It sat behind the home router, and the firewall's internet side faced only the home network [V].

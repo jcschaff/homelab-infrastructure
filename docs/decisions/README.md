@@ -21,6 +21,6 @@ Evidence labels in the text are as in [history.md](../history.md).
 | [0007](0007-ai-platform.md) | AI platform on Docker Compose with a gateway and observability from day one | recorded |
 | [0008](0008-inference.md) | Hybrid inference; no GPU; CPU ceiling accepted | recorded |
 | [0009](0009-agent-vms.md) | Disposable AI-coding VMs on Tailscale | recorded |
-| [0010](0010-power-and-backups.md) | Power protection and backups proportional to one experimental server | recalled and recorded |
+| [0010](0010-power-and-backups.md) | Power protection proportional to one experimental server; backups planned but deferred | recalled and recorded |
 
 The choice of Proxmox VE is not a record, because nothing about it is known beyond the choice itself. The owner read about it before planning began, and was satisfied with it, but did not write down or recall the trade-offs [R].
