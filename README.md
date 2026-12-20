@@ -1,22 +1,14 @@
 # homelab-infrastructure
 
-I built a small private computing environment in 2026 from used enterprise hardware: a Dell R740xd server, a Juniper firewall and switch, Proxmox, infrastructure as code, a self-hosted AI platform, and isolated VMs for AI coding agents. I built most of it with an AI coding assistant. In December 2026 I reconstructed the automation in this repository and validated it against the same hardware.
+In early 2026 I built a small datacenter at home: a used Dell R740xd, a Juniper firewall and switch, and Proxmox, with a self-hosted AI platform and sandboxed VMs for AI coding agents on top. I wanted three things from it: hands-on networking, room for large network emulations, and a place to run AI workloads I fully understood.
 
-This repository is the engineering record of that work:
-- the code;
-- the architecture and the decisions behind it;
-- runbooks;
-- what went wrong;
-- measurements;
-- an account of how AI assistance shaped the work, and what it did to my learning.
+By summer the lab was doing little, and in October I powered it down. In December I reconstructed its automation for publication and validated it on the same hardware: I rebuilt everything beside the original VMs, tested it, and tore it down again. This repository is the result. It has the code, the decisions behind it, what went wrong, and what working this way taught me.
 
-> **About authorship.** This repository is written in the first person, and it was heavily assisted by AI. Claude Code wrote nearly all of the code, in 2026 and again in this reconstruction. It also drafted most of the documentation from my records, my prompts from the time, and my answers to its questions; I reviewed and corrected it. The goals, decisions, hardware work and validation were mine, and so is the responsibility for what is published here. [docs/methodology.md](docs/methodology.md) describes how the collaboration worked, and what it meant for learning. Claims in the documentation are labelled by their evidence: verified in a record from the time, verified on the hardware, recalled by me, inferred, or unknown.
+> **About authorship.** I wrote this repository in the first person, with heavy help from AI. In 2026, Claude (Opus 4.6 and 4.7) wrote most of the code under my close, continuous direction. The models of the time needed it: I designed the system, broke the work down, corrected mistakes and outdated knowledge, and set the quality bar. For the December reconstruction, a newer model worked far more independently, but on a narrower job: rebuilding a system that already existed, within rules I set. Claude also drafted most of this documentation from my records and answers, and I reviewed it. The decisions and the responsibility for what is published are mine. [docs/methodology.md](docs/methodology.md) describes how the collaboration worked.
 
 ![The lab in its 18U open-frame rack: the EX2300-C switch and SRX340 firewall above the R740xd, with the UPS on the floor](docs/images/rack.jpg)
 
-**Status:** a retrospective case study, not a maintained project. The lab ran from March to October 2026. I then paused it, powering it down to save electricity after several months without use. The hardware is intact and was powered up again on 2026-12-19 for validation ([docs/validation.md](docs/validation.md)).
-
-## Overview
+## The system
 
 ```mermaid
 flowchart LR
@@ -39,31 +31,27 @@ flowchart LR
   labvm -- "cloud models" --> internet(("Internet"))
 ```
 
-- **Hardware:**
-  - Dell PowerEdge R740xd (2 × Xeon Gold 6148, 128 GB, PERC hardware RAID);
-  - Juniper SRX340 and EX2300-C-12P;
-  - a UPS.
+- **Hardware:** a Dell PowerEdge R740xd (2 × Xeon Gold 6148, 128 GB, PERC hardware RAID), a Juniper SRX340 and EX2300-C-12P, and a UPS. The server and network gear were bought used.
+- **Virtualization:** Proxmox VE on one node, with VMs cloned from a cloud-init template.
+- **AI platform:** Docker Compose. An LLM gateway (LiteLLM) sends each request to local CPU inference, to larger models on a laptop, or to a cloud model, and every call is traced in Langfuse. There's a chat UI on top.
+- **Agent VMs:** Pulumi creates and destroys them. Each joins my tailnet with its own single-use key and accepts SSH only over Tailscale.
+- **Provisioning:** Pulumi in TypeScript, after a short spell with Terraform.
 
-  The server and network equipment were bought used.
-- **Virtualization:** Proxmox VE 9.1 on one node; VMs from a cloud-init template.
-- **AI platform:** Docker Compose. An LLM gateway (LiteLLM) routes requests to local CPU inference, to larger models on a laptop, or to cloud models. Every call is traced in Langfuse. There is also a chat UI.
-- **Agent VMs:** created and destroyed with Pulumi. Each joins the tailnet with its own single-use key and accepts SSH only over Tailscale.
-- **Provisioning:** Pulumi in TypeScript (earlier: by hand, then Terraform).
+More in [docs/architecture.md](docs/architecture.md).
 
-Details: [docs/architecture.md](docs/architecture.md).
+## What I found
+- **The reconstruction works on the real hardware.** In December the code created a template, a lab VM running the AI platform, and an agent VM, next to the originals. Then it removed them, leaving the server exactly as I found it. The run turned up eight defects, four of them in the original 2026 code ([docs/validation.md](docs/validation.md)).
+- **The bigger model was the faster one.** A 30B mixture-of-experts model generated about 5 tokens/s on this server, nearly twice the speed of a 7B dense model. Generation is limited by memory bandwidth, and the server has only one of six memory channels populated per CPU. That is very likely the main bottleneck, though I didn't measure bandwidth directly ([details](docs/validation.md#cpu-inference)).
+- **Trusting it with sensitive data was further off than it looked.** [docs/sensitive-data-readiness.md](docs/sensitive-data-readiness.md) lists what would have had to change first.
+- **AI changed what I learned, not just how fast I built.** [docs/methodology.md](docs/methodology.md).
 
-## Findings worth a look
-- **Validated on the real hardware.** In December the reconstructed code created a template, a lab VM with the AI platform, and an agent VM, beside the original VMs. Everything was then destroyed, leaving the server exactly as it was found. Eight defects surfaced, four of them in the original code ([docs/validation.md](docs/validation.md)).
-- **A larger model ran faster.** On this server, a 30B mixture-of-experts model generated about 5 tokens/s, and a 7B dense model about 2.8. Token generation is bound by memory bandwidth, and the server turned out to have one memory channel populated per CPU socket, out of six. That is the most likely main limit, but it is an inference: bandwidth was not measured directly ([docs/validation.md](docs/validation.md#cpu-inference)).
-- **The gap to sensitive data.** The lab was meant to become a place I understood well enough to trust with sensitive data. [docs/sensitive-data-readiness.md](docs/sensitive-data-readiness.md) lists what would have had to change first.
-
-## Reproducibility
-- **Validated, not fully reproducible from public sources.** The AI platform's images are pinned to the versions that ran in 2026. Two of them (MinIO) can no longer be pulled from public registries, so the validation used copies preserved on the original VM. Rebuilding the stack from scratch today means replacing MinIO.
-- `ops/lab-startup.sh` has not yet been run on the hardware.
-- The network configuration is a record of what ran, not managed by this code.
+## Limits
+- **Not a maintained project.** It's a case study of one system, and the lab is powered down.
+- **Not fully reproducible from public sources.** The AI platform's images are pinned to what ran in 2026. The two MinIO images can no longer be pulled publicly, so the validation used copies saved on the original VM. Rebuilding from scratch today means replacing MinIO.
+- **Not everything was re-run.** `ops/lab-startup.sh` hasn't been tested on the hardware yet. The network configuration is a record of what ran; this code doesn't manage it.
 
 ## Repository layout
-**Operational:** rebuilt, parameterized, and run against the hardware in December 2026:
+The code I rebuilt and ran against the hardware in December:
 
 | Directory | Content |
 |---|---|
@@ -75,48 +63,44 @@ Details: [docs/architecture.md](docs/architecture.md).
 | `config`, `tools/site` | the site configuration schema, a synthetic example, the DNS generator |
 | `tools/guard`, `tools/hooks` | the leak guard and git hooks |
 
-**Historical record:** documented, not re-validated:
-- the network configuration (`network/`, sanitized);
-- storage and iDRAC bring-up;
-- the emulation VMs;
-- the Terraform phase.
+The rest is documented but not re-run: the network configuration (`network/`, sanitized), storage and iDRAC bring-up, the emulation VMs, and the Terraform phase. I kept changes to the original code to a minimum: parameterization, version pinning, defect fixes, and four security corrections. [docs/reconstruction-changes.md](docs/reconstruction-changes.md) lists each one with its reason.
 
-Changes from the original code are limited to parameterization, version pinning, defect fixes and four security corrections. Each is listed with its reason in [docs/reconstruction-changes.md](docs/reconstruction-changes.md).
-
-## Public code, private configuration
-Publishing infrastructure code safely turned out to be an engineering problem of its own:
-- **Real values stay out of this repository.** Addresses, hostnames, credentials and state live in a separate private repository, which the code finds through `HOMELAB_SITE_DIR` or `git config homelab.siteDir`.
-- **Examples and tests use synthetic values only:** `lab.example`, `172.30.0.0/16`, the RFC 5737 ranges.
-- **A leak guard (`tools/guard`) checks this** in git hooks and CI:
-  - every IPv4 address, MAC address, e-mail address and private-TLD hostname it recognizes must be on a public allowlist of synthetic values;
-  - files, paths and commit messages are compared with a private denylist (patterns and hashed secrets);
+## Publishing it safely
+Getting infrastructure code into public view without leaking the real deployment turned out to be a project of its own:
+- **Real values live in a separate private repository:** addresses, hostnames, credentials and Pulumi state. The code finds it through `HOMELAB_SITE_DIR` or `git config homelab.siteDir`.
+- **Everything here uses synthetic values:** `lab.example`, `172.30.0.0/16` and the RFC 5737 ranges.
+- **A leak guard (`tools/guard`) enforces this** in git hooks and CI:
+  - every IPv4 address, MAC, e-mail address and private hostname it finds must be on an allowlist of synthetic values;
+  - files, paths and commit messages are checked against a private denylist;
   - gitleaks looks for secrets;
   - images must carry no metadata.
 
-  The guard is pattern-based. It does not understand IPv6, and it cannot recognize a private value written in a form it doesn't know. It is a safety net under a manual review, not a guarantee.
+  It's pattern-based (it doesn't handle IPv6, for one), so it backs up a manual review rather than replacing it.
 
 ## Documentation
 | Document | Content |
 |---|---|
-| [docs/history.md](docs/history.md) | Goals, timeline and phases, February–December 2026; cost as proportions |
-| [docs/architecture.md](docs/architecture.md) | Hardware, network, virtualization, storage, the AI platform and agent VMs as built |
-| [docs/decisions/](docs/decisions/README.md) | Eleven retrospective decision records, each with how much of its rationale is known |
-| [docs/validation.md](docs/validation.md) | What was validated on the hardware; defects found; power and inference measurements |
-| [docs/lessons.md](docs/lessons.md) | Dated incidents, hindsight findings, and what was planned but never done |
-| [docs/sensitive-data-readiness.md](docs/sensitive-data-readiness.md) | What would have had to change before trusting the lab with sensitive data |
-| [docs/methodology.md](docs/methodology.md) | How AI assistants were used to build the lab and to reconstruct it |
-| [docs/runbooks/](docs/runbooks/README.md) | Procedures as carried out on the hardware |
-| [network/](network/README.md) | Sanitized SRX and EX configurations |
-| [docs/reconstruction-changes.md](docs/reconstruction-changes.md) | Every change from the original code, with the reason |
+| [docs/history.md](docs/history.md) | How the lab came about, what I used it for, and what it cost |
+| [docs/architecture.md](docs/architecture.md) | Hardware, network, storage, the AI platform and agent VMs as built |
+| [docs/decisions/](docs/decisions/README.md) | Eleven decision records, written in hindsight, with how much of each rationale is known |
+| [docs/methodology.md](docs/methodology.md) | How I worked with AI, and what it did to my learning |
+| [docs/lessons.md](docs/lessons.md) | What went wrong, what surprised me, and what I never got to |
+| [docs/sensitive-data-readiness.md](docs/sensitive-data-readiness.md) | The gap between this lab and one I'd trust with sensitive data |
+| [docs/validation.md](docs/validation.md) | The December validation: results, defects, power and inference measurements |
+| [docs/runbooks/](docs/runbooks/README.md) | Procedures as I ran them on the hardware |
+| [network/](network/README.md) | The firewall and switch configurations, sanitized |
+| [docs/reconstruction-changes.md](docs/reconstruction-changes.md) | Every change from the original code, and why |
+
+The reference documents (architecture, decisions, lessons, validation) label each fact by its source: a record from the time, the hardware in December, my recollection, or inference.
 
 ## Reusing parts of it
-The code is written for this lab, but some pieces stand on their own:
-- **The leak guard and hooks** (`tools/guard`, `tools/hooks`), for any repository that must stay free of private values. It needs a private denylist of your own.
-- **The site-configuration pattern** (`config/`, `tools/site`): one typed, validated file of real values, kept outside the public repository and read by every tool.
-- **The agent-VM program** (`provisioning/agent-vms`): Proxmox VMs that join a tailnet with single-use keys and accept SSH only over Tailscale.
-- **The AI platform** (`ai-platform`), once MinIO is replaced or its images are available to you.
+The code is written for this lab, but a few pieces stand on their own:
+- **The leak guard and hooks,** for any repository that has to stay free of private values. You'll need a denylist of your own.
+- **The site-configuration pattern:** one typed, validated file of real values, kept outside the public repository and read by every tool.
+- **The agent-VM program:** Proxmox VMs that join a tailnet with single-use keys and accept SSH only over Tailscale.
+- **The AI platform,** once MinIO is replaced or you have its images.
 
-Requirements: Node 24, plus the Pulumi CLI, Docker and gitleaks where used.
+You'll need Node 24, plus the Pulumi CLI, Docker and gitleaks where used:
 
 ```sh
 npm install
@@ -125,12 +109,7 @@ npm test && npm run typecheck
 node tools/site/cli.ts validate --example      # check the synthetic example
 ```
 
-The private site repository holds:
-- `site.yaml` (see `config/examples/site.example.yaml`);
-- Pulumi state and encrypted stack configuration;
-- the denylist.
-
-Run Pulumi only through `tools/pulumi`. The [runbooks](docs/runbooks/README.md) show the full sequence.
+The private site repository holds `site.yaml` (shaped like `config/examples/site.example.yaml`), the Pulumi state and encrypted stack configuration, and the denylist. Run Pulumi only through `tools/pulumi`; the [runbooks](docs/runbooks/README.md) walk through the whole sequence.
 
 ## License
 MIT, for the code and the documentation. See [LICENSE](LICENSE).

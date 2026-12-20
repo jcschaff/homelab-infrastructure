@@ -1,73 +1,53 @@
 # Methodology
 
-How I used AI assistants: first to build the lab (February–May 2026), then to reconstruct and document it (December 2026). Claude drafted this page from the records below, and I reviewed it. Evidence labels are as in [history.md](history.md); [R] means my own recollection.
+How I worked with AI assistants: building the lab in 2026, and reconstructing it for this repository in December.
 
-## Sources for this page
-- **My prompts to the coding assistant:** about a thousand, across this lab and two related projects, all read for this page [V].
-- **The notes the assistant wrote at the time** [M].
-- **The original repositories and their git history** [V].
-- **My recollection** [R].
+## Building the lab with Claude
+Claude Code (Opus 4.6, and Opus 4.7 from late April) wrote most of the code: Terraform and later Pulumi, shell scripts, the Compose stack, and documentation. It ran commands on the lab over SSH, and it supplied the Junos commands for the firewall and switch.
 
-The full conversation transcripts were not kept: the tool deleted them after 30 days, by its default setting. Only my side of each conversation survives, plus the assistant's notes. Nothing from these sources is published verbatim.
+That makes it sound more autonomous than it was. The models of the time needed close, continuous direction. I set the goals, chose the hardware and made the architectural decisions ([decisions](decisions/README.md)). I also broke the work into steps the model could manage, decided what to try next, and judged whether each result was good enough. I did the physical work as well: cabling, consoles, drives, power. Over three months I sent about a thousand prompts across this lab and two related projects, and many of them were corrections.
 
-## Building the lab (2026)
+They show a few habits that mattered:
+- **I checked its claims.** I asked whether prices were current or remembered from training data. I pointed out that its web searches were for the previous year, and asked for real research instead of keyword searches.
+- **I raised the bar.** I asked whether strict linting and type checking would catch what it missed, then made them mandatory. I noticed it was using deprecated provider resources.
+- **I chose rebuilding over patching.** I had it delete a hand-made VM and recreate it from code, and I asked for permanent fixes and clean redeploys rather than repairs in place.
+- **I made settings explicit:** the language, the state backend, importing the running VM instead of recreating it, the merge strategy.
+- **I used one AI to check another.** I gave Claude a plan from ChatGPT and asked it to research the plan and offer alternatives. During one stuck debugging session, I asked ChatGPT for a second opinion.
 
-### Tools and roles
-- **Claude Code**, in the repositories, did almost all of the implementation [V]. It co-authored every commit: Claude Opus 4.6 until late April, Opus 4.7 afterwards.
-  - It wrote the Terraform, Pulumi and shell code, the Compose stack, and the documentation.
-  - It ran commands on the lab over SSH.
-  - For the network devices, it supplied the Junos commands.
-- **ChatGPT** was used for the initial planning conversation, for checking a research prompt, and once for a second opinion during a stuck debugging session [V, R].
-- **Sessions in different repositories** occasionally passed work between each other: one session wrote a prompt for another [V].
+The network work was the most hands-on. Claude proposed Junos commands; I entered them on the serial console and pasted the output back; it interpreted the result and proposed the next step. The firewall, switch, VLANs, NAT and DNS were working within four days, and every device-specific surprise came out of that loop ([lessons.md](lessons.md)).
 
-### How the work was divided
-- **I was responsible for** the goals, scope and purchases, and for every architectural choice recorded in [decisions](decisions/README.md). I also did all the physical work: cabling, consoles, drives and power.
-- **The assistant proposed and implemented.** I reviewed the implementation and directed corrections.
-- **Network devices: a console loop.** The assistant proposed Junos commands. I entered them on the serial console and pasted the output back, and the assistant interpreted it [V]. The working firewall, switch, VLAN, NAT and DNS configuration took about four days (03-24 → 03-27) [V]. The device-specific surprises were found in that loop, not known in advance (see [lessons.md](lessons.md)).
+## What came out of it
+**Speed.** I bought the server two days after the planning conversation. The network was running four days after the first console session, and the AI stack, provisioning code and agent VMs followed in about seven weeks.
 
-### How I directed the work
-My prompts show recurring kinds of intervention [V, paraphrased]:
-- **Checking the assistant's claims:**
-  - asking whether prices were current or remembered from training data;
-  - pointing out that its web searches were for the previous year;
-  - asking for better research than keyword searches.
-- **Raising the quality bar:**
-  - asking whether strict linting and type checking would catch what the assistant missed, then requiring them;
-  - noticing that the code used deprecated ("legacy") provider resources.
-- **Preferring reproducibility to patching:**
-  - asking to delete a hand-made VM and recreate it with infrastructure as code;
-  - asking for permanent fixes and clean redeploys rather than in-place repairs.
-- **Explicit settings:** the language, the state backend, importing rather than recreating the running VM, and the merge strategy.
-- **Using one AI to check another:** I handed a planning suggestion from one assistant to the other, asking it to research the suggestion and offer alternatives.
+**Code that ran once.** Most of the code worked on the machine it was written for and was never run from a clean start again. When I reran it in December, four defects surfaced in the original code ([validation.md](validation.md)). All four looked plausible, and none had been exercised on the path where it failed.
 
-### What the method produced
-- **Speed.** I bought the server two days after the planning conversation [V]. The network was working within four days of the first console session, and the AI stack, provisioning code and agent VMs followed in about seven weeks (04-04 → 05-20) [V].
-- **Code that ran once.** Most of the code ran successfully on the machine it was written for, and was not run from a clean start again. When it was rerun in December, four defects in the original code surfaced (see [validation.md](validation.md)). All four were plausible-looking code that had never been exercised on the failing path.
-- **Analysis bounded by what was looked at.** The April analysis of slow CPU inference considered NUMA placement, but not the memory population, which turned out to be the main limit [M, H].
-- **Notes that need checking.** The hardware in December confirmed most of the assistant's notes from the time. Two could not be fully confirmed:
-  - the note that the BIOS power-recovery setting was off in May: by December it was "Last", and when it changed is not recorded;
-  - the note that the server survived the generator tests: the iDRAC log agrees for the Tuesdays it covers, but has a gap in mid-May.
+**Analysis limited to what it looked at.** In April we analysed why CPU inference was slow, looking at memory speed and NUMA placement. Neither of us checked how the memory was populated, which turned out to be the main limit.
 
-  These notes are treated as useful but secondary evidence ([M]).
+**Notes worth checking.** Claude's notes from the time held up well against the hardware in December. Two could only partly be confirmed: one about the BIOS power-recovery setting, and one about the server surviving generator tests. I treat them as useful, not authoritative.
 
-### AI assistance and learning
-One of my goals was to learn networking, and Junos in particular [R]. The assistant already knew Junos well enough to write a working configuration with me. That made a structured course unnecessary to get going, and I never went back to one [R]. The goal was met operationally, but not as deep knowledge: I hardly explored routing beyond a single firewall [R].
+## AI assistance and learning
+One of my goals was to learn networking, and Junos in particular. Claude knew Junos well enough to write a working configuration with me, so I never needed a course to get started, and I never went back to one. The goal was met operationally, but not in depth: I hardly explored routing beyond a single firewall.
 
-My usual pattern, from before AI tools, is to learn by doing and then encode what I learned in tooling I write myself [R]. For this lab, that meant automating the network build in a separate automation project of mine. That second step never happened, and the project stayed a scaffold [V].
+My usual pattern, long before AI tools, is to learn by doing and then capture what I learned in tooling I write myself. For this lab, that meant automating the network build in a separate project of mine. That second step never happened.
 
 Throughout my career, I have learned new technologies primarily by building things, working through implementation details, and eventually capturing what I learned in reusable software and automation. AI-assisted development has changed that process considerably. In building this lab, I was able to explore a much broader range of technologies and architectural alternatives than I would have attempted in the same amount of time. However, I also found that successfully deploying a technology was no longer necessarily accompanied by the same depth of understanding that I would have acquired through implementing it myself. Junos was a particularly good example of this. I accomplished my operational objectives without developing the level of proficiency I had originally envisioned. This experience suggests that when learning is itself an objective, rather than simply a means to an operational outcome, I need to be more deliberate about how I use AI assistance. The opportunity is not just to build things faster, but to use the time saved to investigate, experiment, challenge assumptions, and develop a deeper understanding of the systems being built.
 
-## Reconstructing the lab (December 2026)
-This repository was built with Claude Code (Claude Opus 5.5), under rules set at the start:
-- **The originals are read-only evidence.** The original repositories were only read. Their history is not copied, and nothing is backdated. This repository's git history is the reconstruction's own.
-- **Every claim carries its evidence.** Facts are labelled by source. Where my recollection was needed, the assistant asked me, and my answer is labelled [R]. The assistant's inferences are labelled [I], and gaps [?].
-- **Public code, private values.** Real addresses, names and credentials live in a private repository. A leak guard (an allowlist of synthetic values, a private denylist, and secret scanning) checks every commit and push. During the work it caught several near-misses before they were committed. One slip, an abbreviated real address in a draft document, was found after an early local commit and removed from the unpublished history.
-- **Changes to the original code are listed** with a reason each, in [reconstruction-changes.md](reconstruction-changes.md).
-- **Hardware sessions followed written run sheets.** Every command that would create something on the server had a matching removal step, and the originals were protected in configuration. I did the physical steps and entered the passwords. The assistant ran the rest over SSH and logged it.
+## Reconstructing it in December
+I built this repository with Claude Code again, now with Opus 5.5. It worked much more independently than the 2026 models did, but the comparison isn't fair to them: this was a narrower job. The architecture, the decisions and working code already existed, and so did my notes, my prompt history and the hardware to test against. Rebuilding and validating a known system is far easier than designing one.
 
-The assistant also made mistakes during the reconstruction. They were disclosed in the session logs and fixed:
-- **Two script defects found on the hardware:** a socket path too long for macOS, and arguments split by `ssh`.
-- **One measurement disturbed by its own diagnostics:** a run overlapped another model load, and was repeated.
-- **One command that killed its own SSH session:** a process match that was too broad.
+I set the rules at the start:
+- **The originals are read-only evidence.** Their history isn't copied, and nothing is backdated. This repository's git history is the reconstruction's own.
+- **Claims carry their evidence.** Where only my memory could answer, Claude asked me. The reference documents label each fact by its source; the narrative ones say so in words where it matters.
+- **Real values stay private.** Addresses, names and credentials live in a private repository, and a leak guard checks every commit and push. It caught several near-misses. One slip, an abbreviated real address in an early draft, was removed from the history before anything was published.
+- **Every change to the original code is listed** with its reason ([reconstruction-changes.md](reconstruction-changes.md)).
+- **Hardware sessions follow written run sheets.** Every step that created something had a matching removal step, and the original VMs were protected in configuration. I did the physical steps and entered the passwords; Claude ran the rest over SSH and logged it.
 
-I retain responsibility for what is published. Nothing was pushed without my approval.
+Claude made mistakes along the way, and they are in the session logs:
+- two script defects that only showed up on the hardware;
+- one measurement disturbed by its own diagnostics, and repeated;
+- one command that killed its own SSH session.
+
+I decide what is published.
+
+## Sources
+This account draws on my prompts from 2026, Claude's notes from the time, the original repositories and their history, and my own recollection. The full conversation transcripts weren't kept: the tool deleted them after 30 days, by default. Only my side of each conversation survives, and none of it is published verbatim.

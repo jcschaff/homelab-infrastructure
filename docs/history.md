@@ -1,121 +1,91 @@
 # History
 
-How the lab came about, what it was used for, and why it was paused. All dates are 2026.
+How the lab came about, what I used it for, and why I paused it. All dates are 2026.
 
-Evidence labels used in this document:
-- **[V]** verified in a record from the time: repository and git history, infrastructure-as-code state, device logs, or my own prompts to the AI assistant;
-- **[H]** verified on the hardware in December 2026 (see [validation.md](validation.md));
-- **[M]** an AI assistant's note written at the time (contemporaneous, but not my words);
-- **[R]** recalled by me in December 2026;
-- **[I]** inferred;
-- **[N]** newly implemented in the December 2026 reconstruction;
-- **[?]** unknown.
+## In short
+I planned the lab in February, built it in March, and spent April and May mostly on AI infrastructure. After that it sat idle until the end of October, when I powered it down: I hadn't used it for months, and it was drawing close to 300 W around the clock.
 
-## Summary
+I had three goals:
+1. **Learn networking** on a real firewall and switch, Junos in particular.
+2. **Host large network emulations,** which looked expensive to run in the cloud for long periods.
+3. **Build a local AI environment** that I understood well enough to trust, later on, with sensitive data and with AI agents working on it.
 
-The lab was planned in February, built in March, and used mostly for AI infrastructure in April and May. It then ran idle until the end of October, when I paused it: I powered it down to save electricity, having not used it for several months [R].
-
-It had three goals [R]:
-1. Learn networking on a real firewall and switch.
-2. Host large network-device emulations that looked expensive to run in the cloud.
-3. Build a local, fully understood environment for AI workloads and agents that might later handle sensitive data.
-
-The hardware was a used Dell PowerEdge R740xd, a Juniper SRX340 firewall and a Juniper EX2300 switch [V]. Most of the build was done with an AI coding assistant in the loop. That shaped both how fast it went and what was learned (see [methodology.md](methodology.md)).
-
-The goals were met unevenly:
-- **Networking:** operationally met. A working firewall, VLAN, NAT and DNS setup was built in about four days [V]. Deeper Junos knowledge was not, as discussed in the methodology.
-- **Emulation:** never pursued at scale. The emulation VM stayed at 4 vCPUs [V].
-- **AI:** got most of the effort: an LLM gateway with observability, hybrid local and cloud inference, and disposable VMs for coding agents [V]. **No sensitive data was ever put on the server** [R]. That was deliberate: I wanted an environment I fully understood before trusting it with any.
+They worked out unevenly:
+- **Networking:** within four days of the first console session, the firewall, switch, VLANs, NAT and DNS were working. The knowledge went less deep than I had planned; [methodology.md](methodology.md) is about why.
+- **Emulation:** I never got to it at scale. The emulation VM stayed at 4 vCPUs.
+- **AI:** this is where most of the effort went: a gateway with observability, hybrid local and cloud inference, and sandboxed VMs for coding agents. I deliberately never put sensitive data on it. I wanted to understand the environment fully first, and I didn't get that far ([sensitive-data-readiness.md](sensitive-data-readiness.md)).
 
 ## Timeline
+| Date | Event |
+|---|---|
+| 02-09 | Planning conversation with ChatGPT: Proxmox, a firewall, VLANs, ZFS, several nodes |
+| 02-11 → 02-13 | Server, firewall, 48-port switch and boot module bought, all used |
+| 03-22 → 03-23 | Boot module installed; Proxmox VE installed through the iDRAC virtual console, before any network existed |
+| 03-24 → 03-27 | Firewall and switch configured over their consoles; DNS; scripts to connect, start and stop the lab |
+| 03-26 → 03-28 | First VMs: containerlab for emulation, and an AI agent experiment (NemoClaw) |
+| 04-02 → 04-06 | SAS SSDs and more HDDs installed; RAID rebuilt; two drives dead on arrival |
+| 04-04 → 04-05 | AI stack built; its VM made by hand, then again with Terraform |
+| 04-16 → 04-17 | Terraform replaced by Pulumi in TypeScript; the running VM imported, not recreated |
+| 04-19 → 04-22 | Lab moved to a new home and into an 18U open-frame rack |
+| 04-24 → 04-27 | Loud 48-port switch replaced by a fanless 12-port EX2300-C |
+| 04-25 → 04-26 | A laptop added as a remote inference server; MCP agent; chat UI |
+| 04-29 | CPU inference measured: 5.07 tokens/s with a 30B mixture-of-experts model |
+| 05-09 → 05-20 | Disposable VMs for AI coding agents, reachable only over Tailscale |
+| 05-19 | A generator test takes down the network gear; the lab is unreachable |
+| 05-22 | UPS installed; last development work |
+| 05-23 → 10-30 | The server runs without a single restart, mostly idle |
+| 10-30 | Lab powered down |
+| 12-19 | Lab powered up again for two validation sessions |
 
-| Date | Event | Evidence |
-|---|---|---|
-| 02-09 | Planning conversation with a general-purpose AI assistant: Proxmox, a firewall, VLANs, ZFS, several nodes | R |
-| 02-11 → 02-13 | Server, firewall, 48-port switch and boot module bought used | V |
-| 03-22 | First iDRAC contact; boot module (BOSS-S1, mirrored M.2) installed | V |
-| 03-23 | Proxmox VE 9.1 installed through the iDRAC virtual console, before any network existed | V |
-| 03-24 → 03-26 | Firewall and switch configured from their consoles; end-to-end path to the server | V |
-| 03-26 → 03-28 | First VMs: containerlab (emulation) and an AI agent experiment (NemoClaw) | V |
-| 03-27 | DNS, iDRAC on the management VLAN; scripts to connect, start and stop the lab from a laptop | V |
-| 04-02 → 04-06 | SAS SSDs and 4 TB HDDs installed; RAID volumes rebuilt; two drives dead on arrival | V, H |
-| 04-04 → 04-05 | AI stack built; its VM created by hand, then again with Terraform | V |
-| 04-16 → 04-17 | Terraform replaced by Pulumi (TypeScript); the existing VM imported, not recreated | V |
-| 04-19 → 04-22 | Lab shut down, moved, installed in an 18U open-frame rack | V, H |
-| 04-24 → 04-27 | Loud 48-port switch replaced by a fanless 12-port EX2300-C | V |
-| 04-25 → 04-26 | A laptop on the home network added as a remote inference server; MCP agent; chat UI | V |
-| 04-29 | CPU inference measured: 5.07 tokens/s with a 30B mixture-of-experts model | M, H |
-| 05-09 → 05-20 | Disposable VMs for AI coding agents, reachable only over Tailscale | V |
-| 05-19 | Weekly generator test; the network gear went down, so the lab was unreachable | V |
-| 05-22 | UPS installed. Last development activity | V, H |
-| 05-23 | Server powered on by hand after the UPS work. It then ran **without interruption until 10-30** | H |
-| 10-30 | Paused: shut down by hand (power buttons, then UPS) to save electricity | V, H |
-| after 10-30 | Home internet provider and router replaced. The lab was off | R |
-| 12-19 | Two validation sessions on the hardware for this repository | H |
+## Planning
+The planning conversation sketched Proxmox on one large node and several small ones, a firewall VM, ZFS, and VMs on tagged VLANs. What I built differs in most respects:
+- **One server.** The small nodes never materialized.
+- **A physical SRX340, not a firewall VM.** I wanted Junos on real hardware ([ADR 0002](decisions/0002-physical-juniper.md)).
+- **PERC hardware RAID, not ZFS.** I wanted to add and remove used drives freely; I didn't evaluate ZFS ([ADR 0003](decisions/0003-storage-raid-lvm.md)).
+- **One flat management network.** It was simpler, and I never went back to it ([ADR 0004](decisions/0004-flat-management-network.md)).
+- **All routing on the firewall,** with little routing explored.
 
-## Phases
+I chose Proxmox because it was simple enough to start small and capable enough for larger installations. VMware was also changing its license terms, and many institutions were looking for alternatives ([ADR 0011](decisions/0011-proxmox.md)).
 
-### Planning (February)
-The planning conversation suggested Proxmox on one large and several small nodes, a firewall VM, ZFS, and a VLAN-aware bridge [R]. What was built differs in most respects:
+I bought the server two days after that conversation.
 
-| Suggested | Built | Why |
-|---|---|---|
-| One large and several small nodes | One server | The small nodes never materialized [R] |
-| Firewall VM | Physical SRX340 | To learn Junos on real hardware [R] |
-| ZFS | PERC hardware RAID with LVM | ZFS was not evaluated [R] |
-| VLAN-aware bridge, tagged VMs | Untagged bridge on a management access port | Simplicity; never revisited [R] |
-| Routing on the L3 switch | All routing on the firewall | Little routing was explored [R] |
+## Build
+The server arrived with three HDDs. I installed it while the network equipment was still in its boxes: first over a direct iDRAC connection, then through the iDRAC's virtual console. Until the April move the lab stood in a temporary location.
 
-I chose Proxmox because it was simple enough to start small and capable enough for larger installations. VMware was changing its license terms, and many institutions were looking for alternatives ([ADR 0011](decisions/0011-proxmox.md)).
+Claude and I configured the firewall and switch over their serial consoles. Claude proposed Junos commands; I applied them, pasted the output back, and we worked from there. A full path from the home network to the server worked after three days. The surprises came out of that loop, not from anything we knew in advance:
+- zero-touch provisioning kept overriding the configuration until I set and then deleted it;
+- the DNS proxy needed `cache` entries, not static host mappings.
 
-### Build (March)
-The server was bought with three HDDs and was installed while the network equipment was still boxed: first through a direct iDRAC connection, then through the iDRAC virtual console [V]. The lab stood in a temporary location until the April move [V].
+## Storage
+In early April I added four SAS SSDs and more 4 TB HDDs, and built three RAID volumes: six HDDs in RAID 5, the four SSDs in RAID 5, and a single SATA SSD. Two of the used HDDs were dead on arrival; one of them was still in its bay in December.
 
-The firewall and switch were configured over their serial consoles with Claude supplying Junos commands, and me applying them and pasting the output back [V]. A full path from the home network to the management VLAN worked after three days [V]. Two Junos details were found in that loop rather than known in advance:
-- the zero-touch-provisioning state had to be cleared before the configuration would stick;
-- the DNS proxy needed `cache` entries rather than static host mappings.
+In practice only the SSD volume ever held VM disks. When I looked in December, the other two were empty.
 
-### Storage (early April)
-SAS SSDs and 4 TB HDDs were added, and three PERC RAID volumes were built:
-- HDD-Bulk: RAID 5, 6 × 4 TB;
-- SAS-SSD: RAID 5, 4 × 1.92 TB;
-- SATA-SSD: a single-disk RAID 0.
+## AI infrastructure
+This is where most of the work went. The stack ran on Docker Compose on one VM:
+- an LLM gateway (LiteLLM), with every call traced in Langfuse;
+- local CPU inference (Ollama), a chat UI, and the databases behind them.
 
-The choice of hardware RAID over ZFS came from wanting to add and remove used drives freely, and to maximize SSD capacity [R]. Two of the used HDDs were dead on arrival. One of them was still in the chassis in December, reported as failed [V, H]. The drive faults in the logs all date from that installation week, apart from that dead drive [H].
+Small models ran on the server's CPUs, larger ones on a laptop with more memory, and cloud models with API keys. Provisioning moved from hand-made VMs to Terraform, and two weeks later to Pulumi in TypeScript.
 
-In practice only the SAS-SSD volume ever held VM disks. HDD-Bulk and SATA-SSD were found unused in December [H].
+The last piece was disposable VMs for AI coding agents. Each got its own single-use Tailscale key, and accepted SSH only over Tailscale.
 
-### AI infrastructure (April–May)
-This is where most of the effort went [V]. The stack ran as Docker Compose on one VM:
-- an LLM gateway (LiteLLM) and LLM observability (Langfuse);
-- local CPU inference (Ollama);
-- a chat UI;
-- supporting databases.
+The stack's own records show modest use, all in April: 71 traced requests, 64 gateway calls, and under a dollar of cloud spend.
 
-Requests could go to small local models on the server, to larger models on a laptop with more memory, or to cloud models. Provisioning moved from manual work to Terraform, and two weeks later to Pulumi in TypeScript [V].
+## Move and power
+On 04-22 the lab moved into an 18U open-frame rack in a new home. The new home router handed out addresses in the lab's range, so I renumbered the home network. The 48-port switch turned out to be too loud for the room, and a fanless 12-port model replaced it.
 
-Disposable VMs for AI coding agents came last. Each got its own single-use Tailscale key, and SSH was allowed only over Tailscale [V].
+The house has a standby generator that runs a transfer test every Tuesday. Before the UPS, the firewall and switch went down during these tests. My notes from the time say the server rode through on its power supplies, and the iDRAC log agrees for every Tuesday it covers. It has a gap in mid-May.
 
-Recorded use of the stack was modest and is confined to April: 71 traced requests and 64 gateway calls. The cloud spend was under a dollar [H].
+After a test took the lab offline on 05-19, I bought a UPS. When power came back after installing it on 05-22, the server stayed off until I started it by hand the next day; my notes put that down to the BIOS power-recovery setting. By December the setting was "restore last state". I don't know when it changed.
 
-### Move and power (late April–May)
-The lab moved into an 18U open-frame rack in a new home on 04-22 [V]. A home/lab subnet collision followed, and the home router was renumbered [V]. The 48-port switch was replaced by a fanless 12-port model because of noise [V].
+## Idle, then paused
+Development stopped after 05-22. The server then ran for about 160 days without a restart, doing nothing useful as far as the logs show. On 10-30 I shut everything down. The lab drew about 280 W at idle, 220 W of it the server, and I wasn't using it.
 
-The house's standby generator runs a transfer test every Tuesday [R]. Before the UPS:
-- the firewall and switch went down during the tests [M];
-- the server rode through on its power supplies, according to a note made at the time [M].
-
-The iDRAC's power log supports this: it records no loss of AC power on any Tuesday it covers [H]. It does not cover two Tuesdays in mid-May, because the iDRAC recovered from log corruption on 05-22 and the entries for about 05-10 to 05-21 are missing [H].
-
-A UPS (CyberPower CP1500PFCLCD) was installed on 05-22. When power returned that day, the server stayed off [M] and was started by hand early the next day [H]. A note from the time attributes this to the BIOS AC-recovery setting being off [M]. By December, the setting was "restore last state" [H]. When it was changed is not recorded [?].
-
-### Idle and paused (June–October)
-Development activity stops after 05-22 [V]. The server ran from 05-23 to 10-30 without a single restart: about 160 days [H]. Nothing in the logs suggests it was doing useful work in that period [I].
-
-On 10-30 I shut everything down [V]. I had not used the lab for several months, and leaving it running cost electricity for nothing [R]. The shutdown is a pause, not a decommissioning: the hardware is intact and was powered up again for this repository's validation [H]. In December, the lab drew about 280 W at idle in total, of which about 220 W was the server [H].
+That was a pause, not the end. The hardware is intact, and in December I powered it up again to validate this repository ([validation.md](validation.md)).
 
 ## Cost
-Shown as proportions only. The shares are of the hardware purchases in my records [V]. The records are incomplete: the UPS, the SATA SSD, replacement drives and cables are missing, so the total was somewhat higher. Two radios bought for home-automation experiments are excluded, because those experiments never started [R].
+I'm giving proportions, not figures. The shares are of the hardware purchases in my records. Those are incomplete: the UPS, the SATA SSD, replacement drives and cables are missing. Two radios bought for home-automation experiments that never started are left out.
 
 | Share | What |
 |---|---|
@@ -126,12 +96,9 @@ Shown as proportions only. The shares are of the hardware purchases in my record
 | 8 % | The firewall and both switches |
 | 1 % | Console cables |
 
-Three things stand out:
-- **The SAS SSDs were the largest discretionary purchase, a third of the total.** That volume held every VM disk the lab ever had [H].
-- **Network equipment was cheap used.** The firewall and the first switch together cost less than the quiet replacement switch.
-- **Running cost.** At about 280 W around the clock, the lab used roughly 2,450 kWh a year [H]. Since the lab was unused, that is why it was paused rather than left running [V, R].
+The SSDs were the largest discretionary purchase, and they held every VM disk the lab ever had. The network gear was cheap used: the firewall and the first switch together cost less than the quiet replacement switch. At idle, the lab used about 2,450 kWh a year.
 
-## What the lab was not
-- **Not a production system.** Nothing depended on it, it had no monitoring, and it had no backups [V, H]. Backups were planned, but never urgent for an experimental server with nothing irreplaceable on it, and were not set up [R].
-- **Not used for sensitive data** [R].
-- **Not internet-facing.** It sat behind the home router, and the firewall's internet side faced only the home network [V].
+## What it wasn't
+- **A production system.** Nothing depended on it. It had no monitoring, and no backups: I had planned them, but they were never urgent for an experimental server with nothing irreplaceable on it.
+- **A home for sensitive data.** None was ever put on it.
+- **Exposed to the internet.** It sat behind the home router, and the firewall's outside port faced only the home network.
