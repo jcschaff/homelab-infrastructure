@@ -29,7 +29,7 @@ What went wrong, what surprised, and what was planned but never done. Each lesso
 | Two of three storage volumes and two of three VLANs were never used | Build for the workload being run, not the one being planned | H |
 | CPU inference was limited by memory bandwidth: one DIMM per socket | Check the memory population before tuning; the April NUMA analysis looked in the wrong place | H, I |
 | The lab-connect lookup relied on a broadcast ping that Junos ignores | Test discovery code from a cold state, not from a machine that has just talked to the device | H |
-| Three defects in the original code surfaced only when it was run from scratch | Code that has only ever run once, on the machine that wrote it, is not yet validated | H |
+| Four defects in the original code surfaced only when it was run from scratch | Code that has only ever run once, on the machine that wrote it, is not yet validated | H |
 | The switch has no NTP and its clock resets to 2020 at every boot | Without time sync, a device's logs carry no usable timestamps | H |
 | Two container images of the stack can no longer be pulled from public registries | Pinning a version does not keep it available; for reproducibility, keep a copy | H |
 | The stack's observability (11 containers) recorded 71 traces in total | Infrastructure for observing usage is cheap to start and costly to keep running | H |
