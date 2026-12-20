@@ -19,31 +19,37 @@ arp_lookup() {
   done
 }
 
+# Ping every host address of the home LAN once, in parallel batches, so the
+# ARP table learns the SRX. A broadcast ping is not enough: Junos does not
+# answer broadcast pings, so the SRX stayed invisible until something sent it
+# a unicast packet (found in validation, 2026-12).
+sweep() {
+  local cidr=$1 base bits a b c d n net i x
+  base=${cidr%/*}; bits=${cidr#*/}
+  if [ "$bits" -lt 20 ] || [ "$bits" -gt 30 ]; then
+    echo "  Home LAN $cidr: the sweep supports /20 to /30" >&2; return 1
+  fi
+  IFS=. read -r a b c d <<<"$base"
+  n=$(( 1 << (32 - bits) ))
+  net=$(( ((a << 24) | (b << 16) | (c << 8) | d) & ~(n - 1) & 0xFFFFFFFF ))
+  for (( i = 1; i < n - 1; i++ )); do
+    x=$(( net + i ))
+    ping -c 1 -t 1 "$(( x >> 24 & 255 )).$(( x >> 16 & 255 )).$(( x >> 8 & 255 )).$(( x & 255 ))" >/dev/null 2>&1 &
+    if (( i % 128 == 0 )); then wait; fi
+  done
+  wait
+}
+
 find_srx_ip() {
-  local ip subnet local_subnet
+  local ip
   ip=$(arp_lookup)
   if [ -n "$ip" ]; then echo "$ip"; return; fi
 
-  # Broadcast ping on the local /24 to populate the ARP table
-  subnet=$(ifconfig en0 2>/dev/null | awk '/inet /{print $2}' | sed 's/\.[0-9]*$/.255/')
-  if [ -z "$subnet" ]; then
-    echo "  Could not determine local subnet (en0 not found or no IP)" >&2
-    return 1
-  fi
-  echo "  Scanning ${subnet%.255}.0/24 for the SRX MAC..." >&2
-  ping -c 3 -t 1 "$subnet" >/dev/null 2>&1 || true
-  sleep 2
+  echo "  Sweeping $LAB_WAN_CIDR for the SRX MAC..." >&2
+  sweep "$LAB_WAN_CIDR" || return 1
+  sleep 1
   ip=$(arp_lookup)
   if [ -n "$ip" ]; then echo "$ip"; return; fi
-
-  if command -v nmap &>/dev/null; then
-    local_subnet="${subnet%.255}.0/24"
-    echo "  ARP scan failed, trying nmap ping scan on $local_subnet..." >&2
-    nmap -sn "$local_subnet" >/dev/null 2>&1 || true
-    sleep 1
-    ip=$(arp_lookup)
-    if [ -n "$ip" ]; then echo "$ip"; return; fi
-  fi
   echo "  SRX not found via ARP" >&2
   return 1
 }

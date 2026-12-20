@@ -51,6 +51,7 @@ Status of the whole list: **not yet validated on the hardware** (planned for the
 | S | `StrictHostKeyChecking=no` | `StrictHostKeyChecking=accept-new` (accept a first key, refuse a changed one) | Agreed security correction |
 | D? | SRX MAC compared as a substring of `arp -a` output, written in arp's zero-stripped form | MACs normalized on both sides before comparing; `--find-only` mode added for diagnosis | Robust against the format; **suspected, not a confirmed bug** |
 | D? | Startup re-read the SRX WAN address by grepping `netstat -rn` for the full CIDR | Uses the address lab-connect already found | macOS may print the route in abbreviated form (`172.30.100/24` style), which would make startup stop with "SRX not responding". **Suspected; check at validation** |
+| D | lab-connect found the SRX by broadcast-pinging the local /24, then reading the ARP table | A unicast ping sweep of the home LAN CIDR from `site.yaml` (parallel batches; /20 to /30), then the ARP lookup | **Found in validation:** Junos does not answer broadcast pings, so the SRX stayed out of the ARP table until something sent it a unicast packet. The /24 assumption also missed a larger home LAN. The sweep of a /22 takes about 8 s |
 | P | Reconstruction lab VMs did not exist | Included in the ping and shutdown lists (from `lab_vms`) | They are new VMs on the same host |
 | — | Two serial-console scripts | One `console.sh srx\|ex`; driver notes kept | Same commands |
 | — | Shutdown order, timings, prompts, iDRAC password via `SSHPASS` | Unchanged | |
