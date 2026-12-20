@@ -66,7 +66,7 @@ The planning conversation suggested Proxmox on one large and several small nodes
 | VLAN-aware bridge, tagged VMs | Untagged bridge on a management access port | Simplicity; never revisited [R] |
 | Routing on the L3 switch | All routing on the firewall | Little routing was explored [R] |
 
-Why I chose Proxmox was never written down, and I don't recall the trade-offs, only that I was satisfied with it [R]. It is recorded here as such rather than reconstructed.
+I chose Proxmox because it was simple enough to start small and capable enough for larger installations. VMware was changing its license terms, and many institutions were looking for alternatives ([ADR 0011](decisions/0011-proxmox.md)).
 
 ### Build (March)
 The server was bought with three HDDs and was installed while the network equipment was still boxed: first through a direct iDRAC connection, then through the iDRAC virtual console [V]. The lab stood in a temporary location until the April move [V].

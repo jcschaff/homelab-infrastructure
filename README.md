@@ -100,7 +100,7 @@ Publishing infrastructure code safely turned out to be an engineering problem of
 |---|---|
 | [docs/history.md](docs/history.md) | Goals, timeline and phases, February–December 2026; cost as proportions |
 | [docs/architecture.md](docs/architecture.md) | Hardware, network, virtualization, storage, the AI platform and agent VMs as built |
-| [docs/decisions/](docs/decisions/README.md) | Ten retrospective decision records, each with how much of its rationale is known |
+| [docs/decisions/](docs/decisions/README.md) | Eleven retrospective decision records, each with how much of its rationale is known |
 | [docs/validation.md](docs/validation.md) | What was validated on the hardware; defects found; power and inference measurements |
 | [docs/lessons.md](docs/lessons.md) | Dated incidents, hindsight findings, and what was planned but never done |
 | [docs/sensitive-data-readiness.md](docs/sensitive-data-readiness.md) | What would have had to change before trusting the lab with sensitive data |
