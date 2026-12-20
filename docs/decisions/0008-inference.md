@@ -11,7 +11,10 @@ The server has no GPU. Large models need more memory, or more memory bandwidth, 
    - large models (32B–72B) on the Mac;
    - cloud models with API keys.
 2. **Fall back to a cloud model** for four local model names when the Mac was unreachable [V].
-3. **No GPU.** The options and the power-supply prerequisites were researched, and one card would have fitted. It "didn't make enough sense and the costs were going up" [R].
+3. **No GPU.** The options and the power-supply prerequisites were researched [V]. One card would have fitted, but it was judged not worth it at the time [R]:
+   - the cost was already climbing;
+   - it would have needed careful cooling;
+   - the server could take only a fairly old GPU generation, with little VRAM.
 4. **Accept the CPU ceiling** measured on 04-29 (5.07 tokens/s with a 30B mixture-of-experts model). Tuning for NUMA locality in Proxmox and the BIOS was analyzed and declined [M].
 
 ## Consequences
